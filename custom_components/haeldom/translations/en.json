@@ -20,14 +20,56 @@
         }
     },
     "entity": {
+        "binary_sensor": {
+            "fault": {
+                "name": "Fault"
+            },
+            "anti_legionella": {
+                "name": "Anti-legionella"
+            },
+            "reduced_power": {
+                "name": "Reduced power"
+            },
+            "frost_protection": {
+                "name": "Frost protection"
+            }
+        },
+        "sensor": {
+            "timer_temperature": {
+                "name": "Heating temperature"
+            },
+            "timer_event": {
+                "name": "Timer event",
+                "state": {
+                    "off": "Off",
+                    "start": "Start",
+                    "stop": "Stop",
+                    "delay": "Delayed start"
+                }
+            },
+            "timers": {
+                "name": "Timers"
+            },
+            "self_learning_remaining": {
+                "name": "Self-learning time left"
+            }
+        },
         "water_heater": {
             "boiler": {
                 "state": {
+                    "off": "Off",
+                    "electric": "Heating",
+                    "eco": "Smart",
+                    "high_demand": "Selflearning",
                     "timers": "Timers"
                 },
                 "state_attributes": {
                     "operation_mode": {
                         "state": {
+                            "off": "Off",
+                            "electric": "Heating",
+                            "eco": "Smart",
+                            "high_demand": "Selflearning",
                             "timers": "Timers"
                         }
                     }

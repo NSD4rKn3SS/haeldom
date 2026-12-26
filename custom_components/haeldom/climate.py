@@ -108,7 +108,7 @@ class EldomConvectorHeaterEntity(ClimateEntity, CoordinatorEntity):
         return SUPPORT_FLAGS_CLIMATE
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement."""
         return TEMP_UNIT
 
@@ -123,12 +123,12 @@ class EldomConvectorHeaterEntity(ClimateEntity, CoordinatorEntity):
         return self._convector_heater.min_temperature
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._convector_heater.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         return self._convector_heater.target_temperature
 
@@ -230,7 +230,7 @@ class IoTEldomConvectorHeaterEntity(ClimateEntity, CoordinatorEntity):
         return SUPPORT_FLAGS_CLIMATE
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement."""
         return TEMP_UNIT
 
@@ -245,12 +245,12 @@ class IoTEldomConvectorHeaterEntity(ClimateEntity, CoordinatorEntity):
         return self._convector_heater.min_temperature
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._convector_heater.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         return self._convector_heater.target_temperature
 

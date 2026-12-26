@@ -18,6 +18,7 @@ from .eldom_client import EldomClientWrapper
 from .models import EldomData
 
 PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.CLIMATE,
     Platform.SENSOR,

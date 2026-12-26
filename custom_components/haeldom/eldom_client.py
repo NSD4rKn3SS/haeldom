@@ -5,6 +5,8 @@ import logging
 
 import aiohttp
 from eldom.client import Client as EldomClient
+from eldom.constants import BASE_URL as ELDOM_BASE_URL
+from eldom.models import SmartBoilerDetails
 from ioteldom.client import Client as IoTEldomClient
 
 from .const import (
@@ -19,6 +21,7 @@ from .const import (
 )
 from .eldom_boiler import FlatEldomBoiler, NaturelaEldomBoiler, SmartEldomBoiler, FlatIoTEldomBoiler
 from .eldom_convector import EldomConvectorHeater, IoTEldomConvectorHeater
+from .smart_boiler_status import SmartBoilerStatus, parse_status_body
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -109,11 +112,7 @@ class EldomClientWrapper:
         }
 
         smart_boilers: dict[str, SmartEldomBoiler] = {
-            device.id: SmartEldomBoiler(
-                device.id,
-                await self.eldom_client.smart_boiler.get_smart_boiler_status(device.id),
-                self.eldom_client,
-            )
+            device.id: await self._get_smart_boiler(device.id)
             for device in devices
             if device.deviceType == DEVICE_TYPE_SMART_BOILER_ELDOM
         }
@@ -143,6 +142,28 @@ class EldomClientWrapper:
         }
 
         return flat_boilers, smart_boilers, naturela_boilers, convector_heaters
+
+    async def _get_smart_boiler(self, device_id) -> SmartEldomBoiler:
+        """Fetch a smart boiler with its full status.
+
+        pyeldom keeps only the fields of its SmartBoilerDetails and drops the rest of the
+        status (the timers, the next timer event, the faults), so the status is requested
+        here, with the session pyeldom logged in.
+        """
+        response = await self.eldom_client.session.get(
+            f"{ELDOM_BASE_URL}/api/smartboiler/{device_id}"
+        )
+        response.raise_for_status()
+        raw = parse_status_body(await response.text())
+
+        details_fields = SmartBoilerDetails.__dataclass_fields__
+        details = SmartBoilerDetails(
+            **{key: value for key, value in raw.items() if key in details_fields}
+        )
+
+        return SmartEldomBoiler(
+            device_id, details, self.eldom_client, SmartBoilerStatus(raw)
+        )
 
     async def _fetch_iot_eldom_data(self):
         if self.api != IOT_ELDOM_API:

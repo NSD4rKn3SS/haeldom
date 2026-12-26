@@ -1,12 +1,14 @@
 """Sensor platform for Eldom integration."""
 
+from typing import Any
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfTemperature
+from homeassistant.const import UnitOfEnergy, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -23,7 +25,14 @@ from .const import (
 from .coordinator import EldomCoordinator
 from .eldom_boiler import EldomBoiler, FlatEldomBoiler, FlatIoTEldomBoiler
 from .eldom_convector import IoTEldomConvectorHeater
+from .entity import SmartBoilerStatusEntity
 from .models import EldomData
+from .smart_boiler_status import (
+    TIMER_EVENT_DELAY,
+    TIMER_EVENT_OFF,
+    TIMER_EVENT_START,
+    TIMER_EVENT_STOP,
+)
 
 HEATER_STATE_ON = "On"
 HEATER_STATE_OFF = "Off"
@@ -86,6 +95,15 @@ async def async_setup_entry(
         )
         entities_to_add.append(
             EldomBoilerEnergyUsageResetDateSensor(smart_boiler, eldom_data.coordinator)
+        )
+        entities_to_add.extend(
+            sensor(smart_boiler, eldom_data.coordinator)
+            for sensor in (
+                SmartBoilerTimerTemperatureSensor,
+                SmartBoilerTimerEventSensor,
+                SmartBoilerTimersSensor,
+                SmartBoilerSelfLearningSensor,
+            )
         )
 
     for naturela_boiler in eldom_data.coordinator.data.get(
@@ -1065,3 +1083,83 @@ class IoTConvectorHeaterNightEnergyConsumptionSensor(IoTConvectorHeaterEnergySen
     def native_value(self) -> int | None:
         """Return the state of the sensor."""
         return self._convector_heater.night_energy_consumption
+
+
+class SmartBoilerTimerTemperatureSensor(SmartBoilerStatusEntity, SensorEntity):
+    """The temperature a smart boiler's timers ask for right now."""
+
+    key = "timer_temperature"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the temperature the timers ask for."""
+        return self.status.timer_temperature if self.status else None
+
+
+class SmartBoilerTimerEventSensor(SmartBoilerStatusEntity, SensorEntity):
+    """What a smart boiler's timers do next; the time of it is an attribute."""
+
+    key = "timer_event"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [
+        TIMER_EVENT_OFF,
+        TIMER_EVENT_START,
+        TIMER_EVENT_STOP,
+        TIMER_EVENT_DELAY,
+    ]
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the next timer event."""
+        return self.status.timer_event if self.status else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return when the event happens, in the boiler's own time."""
+        if not self.status:
+            return None
+        return {
+            "time": self.status.timer_event_time,
+            "start_day": self.status.timer_start_day,
+        }
+
+
+class SmartBoilerTimersSensor(SmartBoilerStatusEntity, SensorEntity):
+    """The number of a smart boiler's enabled timers; the timers are an attribute."""
+
+    key = "timers"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self) -> int | None:
+        """Return how many timers are enabled."""
+        if not self.status:
+            return None
+        return sum(1 for timer in self.status.timers if timer.enabled)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return every timer, and the one that covers the boiler's clock now."""
+        if not self.status:
+            return None
+        active = self.status.active_timer
+        return {
+            "timers": [timer.as_dict() for timer in self.status.timers],
+            "active_timer": active.as_dict() if active else None,
+        }
+
+
+class SmartBoilerSelfLearningSensor(SmartBoilerStatusEntity, SensorEntity):
+    """The time a smart boiler still needs to learn the household's schedule."""
+
+    key = "self_learning_remaining"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the minutes of self-learning left."""
+        return self.status.self_learning_minutes if self.status else None

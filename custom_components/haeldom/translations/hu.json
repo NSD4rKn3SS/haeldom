@@ -1,0 +1,80 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Az eszköz már be van állítva"
+        },
+        "error": {
+            "cannot_connect": "Nem sikerült csatlakozni",
+            "invalid_auth": "Érvénytelen hitelesítés",
+            "unknown": "Váratlan hiba"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Gazdagép",
+                    "password": "Jelszó",
+                    "username": "Felhasználónév",
+                    "api": "Eldom API"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "fault": {
+                "name": "Hiba"
+            },
+            "anti_legionella": {
+                "name": "Antilegionella"
+            },
+            "reduced_power": {
+                "name": "Csökkentett teljesítmény"
+            },
+            "frost_protection": {
+                "name": "Fagyvédelem"
+            }
+        },
+        "sensor": {
+            "timer_temperature": {
+                "name": "Fűtési hőmérséklet"
+            },
+            "timer_event": {
+                "name": "Időzítő esemény",
+                "state": {
+                    "off": "Ki",
+                    "start": "Indítás",
+                    "stop": "Leállítás",
+                    "delay": "Késleltetett indítás"
+                }
+            },
+            "timers": {
+                "name": "Időzítők"
+            },
+            "self_learning_remaining": {
+                "name": "Fennmaradó idő az önálló tanulásra"
+            }
+        },
+        "water_heater": {
+            "boiler": {
+                "state": {
+                    "off": "Ki",
+                    "electric": "Fűtés",
+                    "eco": "Smart",
+                    "high_demand": "Önálló tanulás",
+                    "timers": "Időzítők"
+                },
+                "state_attributes": {
+                    "operation_mode": {
+                        "state": {
+                            "off": "Ki",
+                            "electric": "Fűtés",
+                            "eco": "Smart",
+                            "high_demand": "Önálló tanulás",
+                            "timers": "Időzítők"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

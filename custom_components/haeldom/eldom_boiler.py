@@ -20,6 +20,8 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.const import STATE_OFF
 
+from .smart_boiler_status import SmartBoilerStatus
+
 MAX_TEMP = 75
 MIN_TEMP = 35
 
@@ -348,11 +350,18 @@ class SmartEldomBoiler(EldomBoiler):
         id: int,
         smart_boiler_details: SmartBoilerDetails,
         eldom_client: EldomClient,
+        status: SmartBoilerStatus | None = None,
     ) -> None:
         """Initialize the smart boiler."""
         self._id = id
         self._smart_boiler_details = smart_boiler_details
         self._eldom_client = eldom_client
+        self._status = status
+
+    @property
+    def status(self) -> SmartBoilerStatus | None:
+        """Retrieve the boiler's full status: timers, timer event, faults and flags."""
+        return self._status
 
     @property
     def id(self) -> int:

@@ -1,5 +1,27 @@
 {
   "entity": {
+    "binary_sensor": {
+      "reduced_power": {
+        "default": "mdi:flash-outline"
+      },
+      "frost_protection": {
+        "default": "mdi:snowflake-alert"
+      },
+      "anti_legionella": {
+        "default": "mdi:bacteria-outline"
+      }
+    },
+    "sensor": {
+      "timer_event": {
+        "default": "mdi:timer-outline"
+      },
+      "timers": {
+        "default": "mdi:calendar-clock"
+      },
+      "self_learning_remaining": {
+        "default": "mdi:school-outline"
+      }
+    },
     "water_heater": {
       "boiler": {
         "state": {

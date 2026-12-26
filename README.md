@@ -1,14 +1,23 @@
-# hældom
+# Hældom Extended Eldom Integration
 
 A Home Assistant integration for [Eldom](https://eldominvest.com/en/index.html) water heaters and convector heaters, controlled through Eldom's cloud APIs with [pyeldom](https://github.com/qbaware/pyeldom).
 
-hældom is based on [qbaware/homeassistant-eldom](https://github.com/qbaware/homeassistant-eldom) by Qbaware, used under the MIT License (see [LICENSE](./LICENSE)). It is an independent project: it is not affiliated with or endorsed by Eldom or by the original authors.
+Hældom is based on [qbaware/homeassistant-eldom](https://github.com/qbaware/homeassistant-eldom) by Qbaware, used under the MIT License (see [LICENSE](./LICENSE)). It is an independent project: it is not affiliated with or endorsed by Eldom or by the original authors.
 
-The name is written hældom; its Home Assistant domain, which has to be plain ASCII, is `haeldom`. Because the domain differs, it can be installed next to the original `eldom` integration. Do not enable both for the same Eldom account at the same time, or every device appears twice.
+The short name is written Hældom; its Home Assistant domain, which has to be plain ASCII, is `haeldom`. Because the domain differs, it can be installed next to the original `eldom` integration. Do not enable both for the same Eldom account at the same time, or every device appears twice.
 
 ## What is different from the original
 
 - `Timers` operation mode for flat and smart boilers: a boiler that follows its own timers shows `Timers` instead of `Unknown`, and the mode can be selected.
+- Smart boilers show what the Eldom website shows about them:
+  - `Heating temperature`: the temperature the timers ask for right now
+  - `Timer event`: what the timers do next (`Off`, `Start`, `Stop`, `Delayed start`), with the time as an attribute
+  - `Timers`: the number of enabled timers, with every timer (days, begin, end, temperature) and the currently active one as attributes
+  - `Fault`: on while the boiler reports a fault, with the faults named in an attribute
+  - `Anti-legionella`, `Reduced power` and `Frost protection`: on while the boiler is doing that
+  - `Self-learning time left`
+- Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`), in English and Hungarian.
+- Hungarian translation.
 
 ## Supported devices
 
@@ -131,7 +140,7 @@ Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see t
 
 1. Open HACS (the Marketplace), open the menu and select `Custom repositories`.
 2. Enter `https://github.com/NSD4rKn3SS/haeldom`, choose the type `Integration` and add it.
-3. Search for `hældom`, download it and restart Home Assistant.
+3. Search for `Hældom`, download it and restart Home Assistant.
 4. Continue with [Usage](#usage).
 
 ### Custom components
@@ -143,7 +152,7 @@ Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see t
 
 ## Usage
 
-- After installation, go to `Settings > Devices & services > Add integration` and search for `hældom`.
+- After installation, go to `Settings > Devices & services > Add integration` and search for `Hældom`.
 - Provide an Eldom account `email` and `password` and click `Submit`.
 
 ## Custom UI Card

@@ -134,7 +134,7 @@ class EldomWaterHeaterEntity(WaterHeaterEntity, CoordinatorEntity):
         return SUPPORT_FLAGS_ELDOM_HEATER
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement."""
         return TEMP_UNIT
 
@@ -149,12 +149,12 @@ class EldomWaterHeaterEntity(WaterHeaterEntity, CoordinatorEntity):
         return self._eldom_boiler.min_temperature
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._eldom_boiler.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         return self._eldom_boiler.target_temperature
 
@@ -256,12 +256,12 @@ class IoTEldomWaterHeaterEntity(WaterHeaterEntity, CoordinatorEntity):
         return SUPPORT_FLAGS_IOT_ELDOM_HEATER
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement."""
         return TEMP_UNIT
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._iot_eldom_boiler.current_temperature
 
