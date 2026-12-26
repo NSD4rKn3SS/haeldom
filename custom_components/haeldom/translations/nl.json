@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Host",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "invalid_auth": "Ongeldige authenticatie",
+      "unknown": "Onverwachte fout"
+    },
+    "abort": {
+      "already_configured": "Apparaat is al geconfigureerd"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Fout"
+      },
+      "anti_legionella": {
+        "name": "Antilegionella"
+      },
+      "reduced_power": {
+        "name": "Verminderd vermogen"
+      },
+      "frost_protection": {
+        "name": "Anti-vorst"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Verwarmingstemperatuur"
+      },
+      "timer_event": {
+        "name": "Timergebeurtenis",
+        "state": {
+          "off": "Uit",
+          "start": "Begin",
+          "stop": "Stop",
+          "delay": "Uitgestelde start"
+        }
+      },
+      "timers": {
+        "name": "Timers"
+      },
+      "self_learning_remaining": {
+        "name": "Resterende tijd voor zelfleren"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Uit",
+          "electric": "Verwarming",
+          "eco": "Smart",
+          "high_demand": "Zelflerende algoritme",
+          "timers": "Timers"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Uit",
+              "electric": "Verwarming",
+              "eco": "Smart",
+              "high_demand": "Zelflerende algoritme",
+              "timers": "Timers"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Tijd automatisch instellen"
+      },
+      "compensation": {
+        "name": "Seizoensgebonden compensatie"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Correctie"
+      },
+      "usage_type": {
+        "name": "Smart: Prioriteit",
+        "state": {
+          "night_energy": "Gebruik voornamelijk nachtstroom",
+          "schedule": "Gebruik voornamelijk verbruiksschema",
+          "schedule_en814": "Gebruik voornamelijk verbruiksschema + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Wekelijkse programmeur modus",
+        "state": {
+          "change_temperature": "Temperatuur wijzigen",
+          "on_off": "Aan/Uit"
+        }
+      },
+      "volume": {
+        "name": "Boilervolume"
+      },
+      "power": {
+        "name": "Vermogen verwarmer"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Laag tarief: Begin"
+      },
+      "low_tariff_end": {
+        "name": "Laag tarief: Einde"
+      }
+    }
+  }
+}

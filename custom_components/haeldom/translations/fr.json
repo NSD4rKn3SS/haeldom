@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Hôte",
+          "username": "Nom d'utilisateur",
+          "password": "Mot de passe",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Échec de la connexion",
+      "invalid_auth": "Authentification non valide",
+      "unknown": "Erreur inattendue"
+    },
+    "abort": {
+      "already_configured": "L'appareil est déjà configuré"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Erreurs"
+      },
+      "anti_legionella": {
+        "name": "Anti-légionelle"
+      },
+      "reduced_power": {
+        "name": "Puissance réduite"
+      },
+      "frost_protection": {
+        "name": "Protection contre le gel"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Température de chauffage"
+      },
+      "timer_event": {
+        "name": "Événement du minuteur",
+        "state": {
+          "off": "Désact.",
+          "start": "Début",
+          "stop": "Arrêt",
+          "delay": "Démarrage retardé"
+        }
+      },
+      "timers": {
+        "name": "Horloges"
+      },
+      "self_learning_remaining": {
+        "name": "Temps restant pour l'auto-apprentissage"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Désact.",
+          "electric": "Chauffage",
+          "eco": "Smart",
+          "high_demand": "Auto-apprentissage",
+          "timers": "Horloges"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Désact.",
+              "electric": "Chauffage",
+              "eco": "Smart",
+              "high_demand": "Auto-apprentissage",
+              "timers": "Horloges"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Réglage automatique de l'horloge"
+      },
+      "compensation": {
+        "name": "Compensation saisonnière"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Correction"
+      },
+      "usage_type": {
+        "name": "Smart: Priorité",
+        "state": {
+          "night_energy": "Utiliser surtout les heures creuses",
+          "schedule": "Calendrier consommation",
+          "schedule_en814": "Calendrier consommation + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Mode programmateur hebdomadaire",
+        "state": {
+          "change_temperature": "Changement de la température réglée",
+          "on_off": "Act./Désact."
+        }
+      },
+      "volume": {
+        "name": "Capacité chauffe-eau"
+      },
+      "power": {
+        "name": "Puissance élém. de chauff."
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Tarif heures creuses: Début"
+      },
+      "low_tariff_end": {
+        "name": "Tarif heures creuses: Fin"
+      }
+    }
+  }
+}

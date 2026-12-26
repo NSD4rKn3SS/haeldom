@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Hostitel",
+          "username": "Uživatelské jméno",
+          "password": "Heslo",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepodařilo se připojit",
+      "invalid_auth": "Neplatné ověření",
+      "unknown": "Neočekávaná chyba"
+    },
+    "abort": {
+      "already_configured": "Zařízení je již nastaveno"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Chyba"
+      },
+      "anti_legionella": {
+        "name": "Antilegionella"
+      },
+      "reduced_power": {
+        "name": "Snížený výkon"
+      },
+      "frost_protection": {
+        "name": "Ochrana proti zamrznutí"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Teplota ohřevu"
+      },
+      "timer_event": {
+        "name": "Událost časovače",
+        "state": {
+          "off": "Vypnuto",
+          "start": "Začátek",
+          "stop": "Konec",
+          "delay": "Odložený start"
+        }
+      },
+      "timers": {
+        "name": "Časovače"
+      },
+      "self_learning_remaining": {
+        "name": "Zbývající čas samoučení"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Vypnuto",
+          "electric": "Ohřev",
+          "eco": "Smart",
+          "high_demand": "Samoučení",
+          "timers": "Časovače"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Vypnuto",
+              "electric": "Ohřev",
+              "eco": "Smart",
+              "high_demand": "Samoučení",
+              "timers": "Časovače"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Nastavit čas automaticky"
+      },
+      "compensation": {
+        "name": "Sezónní kompenzace"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Korekce"
+      },
+      "usage_type": {
+        "name": "Smart: Priorita",
+        "state": {
+          "night_energy": "Využívat hlavně noční proud",
+          "schedule": "Plán spotřeby",
+          "schedule_en814": "Plán spotřeby + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Týdenní programátor",
+        "state": {
+          "change_temperature": "Změna teploty",
+          "on_off": "Zap/Vyp"
+        }
+      },
+      "volume": {
+        "name": "Objem"
+      },
+      "power": {
+        "name": "Výkon topného tělesa"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Nízký tarif: Začátek"
+      },
+      "low_tariff_end": {
+        "name": "Nízký tarif: Konec"
+      }
+    }
+  }
+}

@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import EldomCoordinator
 from .eldom_boiler import SmartEldomBoiler
-from .smart_boiler_status import SmartBoilerStatus
+from .smart_boiler_status import SaveError, SmartBoilerStatus
 
 
 class SmartBoilerStatusEntity(CoordinatorEntity):
@@ -51,4 +53,25 @@ class SmartBoilerStatusEntity(CoordinatorEntity):
             self._eldom_boiler.id
         )
 
+        self.async_write_ha_state()
+
+
+class SmartBoilerSettingEntity(SmartBoilerStatusEntity):
+    """An entity that shows one of a smart boiler's settings and changes it.
+
+    A subclass sets `setting`: the setting's name in the save object (see SAVE_SETTINGS).
+    """
+
+    _attr_entity_category = EntityCategory.CONFIG
+    setting: str
+
+    async def _async_save(self, value) -> None:
+        """Save a new value of the setting to the boiler."""
+        try:
+            await self._eldom_boiler.save_settings({self.setting: value})
+        except SaveError as err:
+            raise HomeAssistantError(str(err)) from err
+
+        # No refresh is asked for: the boiler applies a save a moment later, and until then it
+        # would report the old value. The next regular update reads the applied one.
         self.async_write_ha_state()

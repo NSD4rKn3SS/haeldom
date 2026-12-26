@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Host",
+          "username": "Korisničko ime",
+          "password": "Lozinka",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Povezivanje nije uspelo",
+      "invalid_auth": "Neispravna autentifikacija",
+      "unknown": "Neočekivana greška"
+    },
+    "abort": {
+      "already_configured": "Uređaj je već konfigurisan"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Greška"
+      },
+      "anti_legionella": {
+        "name": "Anti-legionela"
+      },
+      "reduced_power": {
+        "name": "Umanjena snaga"
+      },
+      "frost_protection": {
+        "name": "Zaštita od zamrzavanja"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Temperatura grejača"
+      },
+      "timer_event": {
+        "name": "Događaj tajmera",
+        "state": {
+          "off": "Isklj",
+          "start": "Početak",
+          "stop": "Stop",
+          "delay": "Odloženi start"
+        }
+      },
+      "timers": {
+        "name": "Tajmeri"
+      },
+      "self_learning_remaining": {
+        "name": "Preostalo vreme za samoučenje"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Isklj",
+          "electric": "Zagrevanje",
+          "eco": "Smart",
+          "high_demand": "Samoučenje",
+          "timers": "Tajmeri"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Isklj",
+              "electric": "Zagrevanje",
+              "eco": "Smart",
+              "high_demand": "Samoučenje",
+              "timers": "Tajmeri"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Podesi vreme automatski"
+      },
+      "compensation": {
+        "name": "Sezonsko prilagođavanje"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Ispravka"
+      },
+      "usage_type": {
+        "name": "Smart: Prioritet",
+        "state": {
+          "night_energy": "Koristite uglavnom noćnu energiju",
+          "schedule": "Koristite uglavnom raspored upotrebe",
+          "schedule_en814": "Koristite uglavnom raspored upotrebe + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Nedeljni programator",
+        "state": {
+          "change_temperature": "Promeni temperaturu",
+          "on_off": "Uklj/Isklj"
+        }
+      },
+      "volume": {
+        "name": "Zapremina"
+      },
+      "power": {
+        "name": "Snaga grejača"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Tarifa niske potrošnje: Početak"
+      },
+      "low_tariff_end": {
+        "name": "Tarifa niske potrošnje: Kraj"
+      }
+    }
+  }
+}

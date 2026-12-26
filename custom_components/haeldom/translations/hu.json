@@ -1,80 +1,122 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Az eszköz már be van állítva"
-        },
-        "error": {
-            "cannot_connect": "Nem sikerült csatlakozni",
-            "invalid_auth": "Érvénytelen hitelesítés",
-            "unknown": "Váratlan hiba"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "host": "Gazdagép",
-                    "password": "Jelszó",
-                    "username": "Felhasználónév",
-                    "api": "Eldom API"
-                }
-            }
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Gazdagép",
+          "username": "Felhasználónév",
+          "password": "Jelszó",
+          "api": "Eldom API"
         }
+      }
     },
-    "entity": {
-        "binary_sensor": {
-            "fault": {
-                "name": "Hiba"
-            },
-            "anti_legionella": {
-                "name": "Antilegionella"
-            },
-            "reduced_power": {
-                "name": "Csökkentett teljesítmény"
-            },
-            "frost_protection": {
-                "name": "Fagyvédelem"
-            }
-        },
-        "sensor": {
-            "timer_temperature": {
-                "name": "Fűtési hőmérséklet"
-            },
-            "timer_event": {
-                "name": "Időzítő esemény",
-                "state": {
-                    "off": "Ki",
-                    "start": "Indítás",
-                    "stop": "Leállítás",
-                    "delay": "Késleltetett indítás"
-                }
-            },
-            "timers": {
-                "name": "Időzítők"
-            },
-            "self_learning_remaining": {
-                "name": "Fennmaradó idő az önálló tanulásra"
-            }
-        },
-        "water_heater": {
-            "boiler": {
-                "state": {
-                    "off": "Ki",
-                    "electric": "Fűtés",
-                    "eco": "Smart",
-                    "high_demand": "Önálló tanulás",
-                    "timers": "Időzítők"
-                },
-                "state_attributes": {
-                    "operation_mode": {
-                        "state": {
-                            "off": "Ki",
-                            "electric": "Fűtés",
-                            "eco": "Smart",
-                            "high_demand": "Önálló tanulás",
-                            "timers": "Időzítők"
-                        }
-                    }
-                }
-            }
-        }
+    "error": {
+      "cannot_connect": "Nem sikerült csatlakozni",
+      "invalid_auth": "Érvénytelen hitelesítés",
+      "unknown": "Váratlan hiba"
+    },
+    "abort": {
+      "already_configured": "Az eszköz már be van állítva"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Hiba"
+      },
+      "anti_legionella": {
+        "name": "Antilegionella"
+      },
+      "reduced_power": {
+        "name": "Csökkentett teljesítmény"
+      },
+      "frost_protection": {
+        "name": "Fagyvédelem"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Fűtési hőmérséklet"
+      },
+      "timer_event": {
+        "name": "Időzítő esemény",
+        "state": {
+          "off": "Ki",
+          "start": "Indít",
+          "stop": "Leállít",
+          "delay": "Késleltetett indítás"
+        }
+      },
+      "timers": {
+        "name": "Időzítők"
+      },
+      "self_learning_remaining": {
+        "name": "Fennmaradó idő az önálló tanulásra"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Ki",
+          "electric": "Fűtés",
+          "eco": "Smart",
+          "high_demand": "Önálló tanulás",
+          "timers": "Időzítők"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Ki",
+              "electric": "Fűtés",
+              "eco": "Smart",
+              "high_demand": "Önálló tanulás",
+              "timers": "Időzítők"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Automatikus órabeállítás"
+      },
+      "compensation": {
+        "name": "Szezonális kompenzáció"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Korrekció"
+      },
+      "usage_type": {
+        "name": "Smart: Prioritás",
+        "state": {
+          "night_energy": "Elsősorban kedvezményes tarifa használata",
+          "schedule": "Elsősorban ütemezett használat",
+          "schedule_en814": "Fogyasztás ütemezése + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Heti programozó mód",
+        "state": {
+          "change_temperature": "Hőmérséklet megváltoztatása",
+          "on_off": "Be/Ki"
+        }
+      },
+      "volume": {
+        "name": "A bojler térfogata"
+      },
+      "power": {
+        "name": "Fűtőelem teljesítménye"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Kedvezményes tarifa: Kezdés"
+      },
+      "low_tariff_end": {
+        "name": "Kedvezményes tarifa: Vége"
+      }
+    }
+  }
 }

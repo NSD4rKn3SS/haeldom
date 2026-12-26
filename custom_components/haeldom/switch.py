@@ -17,6 +17,7 @@ from .const import (
 )
 from .coordinator import EldomCoordinator
 from .eldom_boiler import EldomBoiler
+from .entity import SmartBoilerSettingEntity
 from .models import EldomData
 
 SWITCH_NAME = "Powerful"
@@ -53,6 +54,52 @@ async def async_setup_entry(
             DEVICE_TYPE_NATURELA_BOILER_ELDOM, []
         ).values()
     )
+
+    async_add_entities(
+        setting(smart_boiler, eldom_data.coordinator)
+        for smart_boiler in eldom_data.coordinator.data.get(
+            DEVICE_TYPE_SMART_BOILER_ELDOM, {}
+        ).values()
+        for setting in (SmartBoilerAutomaticTimeSwitch, SmartBoilerCompensationSwitch)
+    )
+
+
+class SmartBoilerSettingSwitch(SmartBoilerSettingEntity, SwitchEntity):
+    """A setting of a smart boiler that is on or off.
+
+    A subclass sets `status_attribute`: the SmartBoilerStatus property that reads the setting.
+    """
+
+    status_attribute: str
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return whether the setting is on."""
+        return getattr(self.status, self.status_attribute) if self.status else None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the setting on."""
+        await self._async_save(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn the setting off."""
+        await self._async_save(False)
+
+
+class SmartBoilerAutomaticTimeSwitch(SmartBoilerSettingSwitch):
+    """Whether the boiler's clock is set automatically."""
+
+    key = "automatic_datetime"
+    setting = "automaticDatetime"
+    status_attribute = "automatic_datetime"
+
+
+class SmartBoilerCompensationSwitch(SmartBoilerSettingSwitch):
+    """Whether the seasonal compensation is on."""
+
+    key = "compensation"
+    setting = "Compensation"
+    status_attribute = "compensation"
 
 
 class EldomBoilerPowerfulModeSwitch(SwitchEntity, CoordinatorEntity):

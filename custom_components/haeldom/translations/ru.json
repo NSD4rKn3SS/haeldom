@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Хост",
+          "username": "Имя пользователя",
+          "password": "Пароль",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось подключиться",
+      "invalid_auth": "Ошибка аутентификации",
+      "unknown": "Непредвиденная ошибка"
+    },
+    "abort": {
+      "already_configured": "Устройство уже настроено"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Ошибки"
+      },
+      "anti_legionella": {
+        "name": "Антилегионелла"
+      },
+      "reduced_power": {
+        "name": "Пониженная мощность"
+      },
+      "frost_protection": {
+        "name": "Защита от замерзания"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Температура нагрева"
+      },
+      "timer_event": {
+        "name": "Событие таймера",
+        "state": {
+          "off": "Выкл",
+          "start": "Начало",
+          "stop": "Стоп",
+          "delay": "Отл. старт"
+        }
+      },
+      "timers": {
+        "name": "Таймеры"
+      },
+      "self_learning_remaining": {
+        "name": "Оставшееся время для самообучения"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Выкл",
+          "electric": "Нагрев",
+          "eco": "Smart",
+          "high_demand": "Самообучение",
+          "timers": "Таймеры"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Выкл",
+              "electric": "Нагрев",
+              "eco": "Smart",
+              "high_demand": "Самообучение",
+              "timers": "Таймеры"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Автоматическая настройка часов"
+      },
+      "compensation": {
+        "name": "Сезонная компенсация"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Коррекция"
+      },
+      "usage_type": {
+        "name": "Smart: Приоритет",
+        "state": {
+          "night_energy": "Ночной тариф",
+          "schedule": "График потребления",
+          "schedule_en814": "График потребления + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Режим недельного программатора",
+        "state": {
+          "change_temperature": "Изм. темп.",
+          "on_off": "Вкл./Выкл."
+        }
+      },
+      "volume": {
+        "name": "Объем водонагревателя"
+      },
+      "power": {
+        "name": "Мощность нагревателя"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Ночной тариф: Начало"
+      },
+      "low_tariff_end": {
+        "name": "Ночной тариф: Конец"
+      }
+    }
+  }
+}

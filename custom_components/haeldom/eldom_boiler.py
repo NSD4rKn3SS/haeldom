@@ -5,6 +5,7 @@ import asyncio
 import logging
 
 from eldom.client import Client as EldomClient
+from eldom.constants import BASE_URL as ELDOM_BASE_URL
 from eldom.models import FlatBoilerDetails, NaturelaBoilerDetails, SmartBoilerDetails
 from ioteldom.client import Client as IoTEldomClient
 from ioteldom.models import (
@@ -20,7 +21,13 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.const import STATE_OFF
 
-from .smart_boiler_status import SmartBoilerStatus
+from .smart_boiler_status import (
+    SmartBoilerStatus,
+    build_save_payload,
+    check_save_result,
+    parse_status_body,
+    with_changes,
+)
 
 MAX_TEMP = 75
 MIN_TEMP = 35
@@ -513,6 +520,30 @@ class SmartEldomBoiler(EldomBoiler):
         await self._eldom_client.smart_boiler.reset_smart_boiler_energy_usage(
             self.device_id
         )
+
+
+    async def save_settings(self, changes: dict) -> None:
+        """Change settings of the boiler; `changes` is as build_save_payload takes it.
+
+        A save replaces all of the boiler's settings and timers, so the status is read anew
+        first: the save then carries what the boiler has now, not what the last update saw.
+        Raises SaveError if the boiler does not accept the save.
+        """
+        session = self._eldom_client.session
+
+        response = await session.get(f"{ELDOM_BASE_URL}/api/smartboiler/{self._id}")
+        response.raise_for_status()
+        raw = parse_status_body(await response.text())
+
+        response = await session.post(
+            f"{ELDOM_BASE_URL}/api/smartboiler/save",
+            json=build_save_payload(raw, changes),
+        )
+        response.raise_for_status()
+        check_save_result(await response.text())
+
+        # The boiler applies a save a moment later: show the new values until it reports them.
+        self._status = SmartBoilerStatus(with_changes(raw, changes))
 
 
 class NaturelaEldomBoiler(EldomBoiler):

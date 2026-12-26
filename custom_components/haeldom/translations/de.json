@@ -1,38 +1,122 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Das Gerät ist bereits eingerichtet"
-        },
-        "error": {
-            "cannot_connect": "Verbindung fehlgeschlagen",
-            "invalid_auth": "Ungültige Zugangsdaten",
-            "unknown": "Unerwarteter Fehler"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "host": "Host",
-                    "password": "Passwort",
-                    "username": "Benutzername",
-                    "api": "Eldom API"
-                }
-            }
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Host",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "api": "Eldom API"
         }
+      }
     },
-    "entity": {
-        "water_heater": {
-            "boiler": {
-                "state": {
-                    "timers": "Timers"
-                },
-                "state_attributes": {
-                    "operation_mode": {
-                        "state": {
-                            "timers": "Timers"
-                        }
-                    }
-                }
-            }
-        }
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "invalid_auth": "Ungültige Zugangsdaten",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Das Gerät ist bereits eingerichtet"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Fehler"
+      },
+      "anti_legionella": {
+        "name": "Anti-Legionella"
+      },
+      "reduced_power": {
+        "name": "Reduzierte Leistung"
+      },
+      "frost_protection": {
+        "name": "Frostschutz"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Aufheiztemperatur"
+      },
+      "timer_event": {
+        "name": "Timer-Ereignis",
+        "state": {
+          "off": "Aus",
+          "start": "Start",
+          "stop": "Stop",
+          "delay": "Verzögerter Start"
+        }
+      },
+      "timers": {
+        "name": "Timer"
+      },
+      "self_learning_remaining": {
+        "name": "Verbleibende Zeit zum Selbstlernen"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Aus",
+          "electric": "Aufheizen",
+          "eco": "Smart",
+          "high_demand": "Selbstlernen",
+          "timers": "Timer"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Aus",
+              "electric": "Aufheizen",
+              "eco": "Smart",
+              "high_demand": "Selbstlernen",
+              "timers": "Timer"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Automatische Uhreinstellung"
+      },
+      "compensation": {
+        "name": "Saisonaler Ausgleich"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Korrektur"
+      },
+      "usage_type": {
+        "name": "Smart: Priorität",
+        "state": {
+          "night_energy": "Nachtstromtarif",
+          "schedule": "Verbrauchsplan",
+          "schedule_en814": "Verbrauchsplan + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Wochenzeitschaltuhr-Modus",
+        "state": {
+          "change_temperature": "Temperatur ändern",
+          "on_off": "Ein/Aus"
+        }
+      },
+      "volume": {
+        "name": "Inhalt Warmwasserspeicher"
+      },
+      "power": {
+        "name": "Leistung Heizelement"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Nachtstromtarif: Beginn"
+      },
+      "low_tariff_end": {
+        "name": "Nachtstromtarif: Ende"
+      }
+    }
+  }
 }

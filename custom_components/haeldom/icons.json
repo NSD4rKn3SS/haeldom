@@ -28,6 +28,39 @@
           "timers": "mdi:timer-outline"
         }
       }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "default": "mdi:clock-check-outline"
+      },
+      "compensation": {
+        "default": "mdi:sun-snowflake-variant"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "default": "mdi:thermometer-plus"
+      },
+      "usage_type": {
+        "default": "mdi:priority-high"
+      },
+      "weekly_programmer": {
+        "default": "mdi:calendar-week"
+      },
+      "volume": {
+        "default": "mdi:water"
+      },
+      "power": {
+        "default": "mdi:lightning-bolt"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "default": "mdi:cash-clock"
+      },
+      "low_tariff_end": {
+        "default": "mdi:cash-clock"
+      }
     }
   }
 }

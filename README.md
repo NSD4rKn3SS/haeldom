@@ -16,8 +16,12 @@ The short name is written Hældom; its Home Assistant domain, which has to be pl
   - `Fault`: on while the boiler reports a fault, with the faults named in an attribute
   - `Anti-legionella`, `Reduced power` and `Frost protection`: on while the boiler is doing that
   - `Self-learning time left`
-- Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`), in English and Hungarian.
-- Hungarian translation.
+- Smart boilers' settings can be changed, as on the Eldom website's Settings page:
+  - switches: `Set time automatically`, `Seasonal compensation`
+  - selects: `Smart correction` (0, +3, +6), `Smart priority`, `Weekly programmer`, and, disabled until you enable them, `Volume` and `Power of the heating element`
+  - times: `Low cost tariff begin` and `Low cost tariff end`
+- Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`).
+- Translated into the languages the Eldom website has, with its own words: Bulgarian, Czech, Dutch, French, German, Hungarian, Russian, Serbian, Slovak, Spanish and Ukrainian.
 
 ## Supported devices
 

@@ -1,0 +1,122 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "host": "Хост",
+          "username": "Ім'я користувача",
+          "password": "Пароль",
+          "api": "Eldom API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не вдалося під'єднатися",
+      "invalid_auth": "Помилка автентифікації",
+      "unknown": "Неочікувана помилка"
+    },
+    "abort": {
+      "already_configured": "Пристрій вже налаштовано"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "fault": {
+        "name": "Помилка"
+      },
+      "anti_legionella": {
+        "name": "Антилегіонела"
+      },
+      "reduced_power": {
+        "name": "Знижена потужність"
+      },
+      "frost_protection": {
+        "name": "Захист від замерзання"
+      }
+    },
+    "sensor": {
+      "timer_temperature": {
+        "name": "Температура нагріву"
+      },
+      "timer_event": {
+        "name": "Подія таймера",
+        "state": {
+          "off": "Вимк",
+          "start": "Початок",
+          "stop": "Стоп",
+          "delay": "Відкладений старт"
+        }
+      },
+      "timers": {
+        "name": "Таймери"
+      },
+      "self_learning_remaining": {
+        "name": "Час, що залишився для самонавчання"
+      }
+    },
+    "water_heater": {
+      "boiler": {
+        "state": {
+          "off": "Вимк",
+          "electric": "Нагрів",
+          "eco": "Smart",
+          "high_demand": "Самонавчання",
+          "timers": "Таймери"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Вимк",
+              "electric": "Нагрів",
+              "eco": "Smart",
+              "high_demand": "Самонавчання",
+              "timers": "Таймери"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Автоматичне налаштування годинника"
+      },
+      "compensation": {
+        "name": "Сезонна компенсація"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart: Корекція"
+      },
+      "usage_type": {
+        "name": "Smart: Пріоритет",
+        "state": {
+          "night_energy": "Нічний тариф",
+          "schedule": "Графік споживання",
+          "schedule_en814": "Графік споживання + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Режим щотижневого програматора",
+        "state": {
+          "change_temperature": "Зміна темп.",
+          "on_off": "Увiмк./Вимк."
+        }
+      },
+      "volume": {
+        "name": "Об'єм водонагрівача"
+      },
+      "power": {
+        "name": "Потужність нагрівача"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Нічний тариф: Початок"
+      },
+      "low_tariff_end": {
+        "name": "Нічний тариф: Кінець"
+      }
+    }
+  }
+}

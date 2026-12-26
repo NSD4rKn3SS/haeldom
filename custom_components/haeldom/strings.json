@@ -75,6 +75,48 @@
           }
         }
       }
+    },
+    "switch": {
+      "automatic_datetime": {
+        "name": "Set time automatically"
+      },
+      "compensation": {
+        "name": "Seasonal compensation"
+      }
+    },
+    "select": {
+      "smart_control": {
+        "name": "Smart correction"
+      },
+      "usage_type": {
+        "name": "Smart priority",
+        "state": {
+          "night_energy": "Use mainly night energy",
+          "schedule": "Schedule of use",
+          "schedule_en814": "Schedule of use + EN814"
+        }
+      },
+      "weekly_programmer": {
+        "name": "Weekly programmer",
+        "state": {
+          "change_temperature": "Change temperature",
+          "on_off": "On/Off"
+        }
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "power": {
+        "name": "Power of the heating element"
+      }
+    },
+    "time": {
+      "low_tariff_begin": {
+        "name": "Low cost tariff begin"
+      },
+      "low_tariff_end": {
+        "name": "Low cost tariff end"
+      }
     }
   }
 }

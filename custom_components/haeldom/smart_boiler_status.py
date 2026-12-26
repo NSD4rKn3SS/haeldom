@@ -225,3 +225,220 @@ class SmartBoilerStatus:
         """Return the minutes left of self-learning."""
         value = self.raw.get("SelfLearningCNT")
         return value if isinstance(value, int) else None
+
+    def _option(self, key: str, options: tuple[str, ...]) -> str | None:
+        """Return the option a setting's number (or flag) stands for."""
+        value = self.raw.get(key)
+        if isinstance(value, (bool, int)) and 0 <= int(value) < len(options):
+            return options[int(value)]
+        return None
+
+    @property
+    def automatic_datetime(self) -> bool | None:
+        """Return whether the boiler's clock is set automatically."""
+        return self._flag("AutomaticDatetime")
+
+    @property
+    def compensation(self) -> bool | None:
+        """Return whether the seasonal compensation is on."""
+        return self._flag("Compensation")
+
+    @property
+    def smart_control(self) -> str | None:
+        """Return the correction of the Smart mode: "0", "+3" or "+6"."""
+        return self._option("SmartBoilerControl", SMART_CONTROL_OPTIONS)
+
+    @property
+    def usage_type(self) -> str | None:
+        """Return what the Smart mode gives priority to."""
+        return self._option("UsageType", USAGE_TYPE_OPTIONS)
+
+    @property
+    def weekly_programmer(self) -> str | None:
+        """Return what the timers do: change the temperature, or switch on and off."""
+        return self._option("WeeklyProgramator", WEEKLY_PROGRAMMER_OPTIONS)
+
+    @property
+    def volume(self) -> str | None:
+        """Return the tank's volume, as the site names it."""
+        return self._option("VolumeIDX", VOLUME_OPTIONS)
+
+    @property
+    def power(self) -> str | None:
+        """Return the power of the heating element in kW, as the site names it."""
+        return self._option("PowerIDX", POWER_OPTIONS)
+
+    @property
+    def low_tariff_begin(self) -> str | None:
+        """Return when the low cost tariff begins ("HH:MM"); the status calls it Rate2Start."""
+        return _time_of_day(self.raw.get("Rate2Start"))
+
+    @property
+    def low_tariff_end(self) -> str | None:
+        """Return when the low cost tariff ends ("HH:MM"); the status calls it Rate1Start."""
+        return _time_of_day(self.raw.get("Rate1Start"))
+
+
+# --- Settings -------------------------------------------------------------------------------
+#
+# The boiler's settings are part of the status. They are changed as the My Eldom site does it:
+# the whole settings object, timers included, is posted to /api/smartboiler/save in the site's
+# own field names. build_save_payload makes that object from a status.
+
+# "SmartBoilerControl": the correction of the Smart mode, in degrees.
+SMART_CONTROL_OPTIONS = ("0", "+3", "+6")
+
+# "UsageType": what the Smart mode gives priority to.
+USAGE_TYPE_OPTIONS = ("night_energy", "schedule", "schedule_en814")
+
+# "WeeklyProgramator": False makes the timers change the temperature, True switches on and off.
+WEEKLY_PROGRAMMER_OPTIONS = ("change_temperature", "on_off")
+
+# "VolumeIDX": the tank's volume, in litres (80M1 and 80M2 are two 80 litre models).
+VOLUME_OPTIONS = ("30", "50", "60", "65", "80M1", "80M2", "100", "120", "150")
+
+# "PowerIDX": the power of the heating element, in kW.
+POWER_OPTIONS = (
+    "0.75", "1.0", "1.2", "1.5", "1.6", "2.0", "2.2", "2.5", "3.0", "3.15", "3.5", "4.0", "4.5",
+)  # fmt: skip
+
+# The settings that can be changed: the name in the save object, and the name in the status.
+SAVE_SETTINGS = {
+    "automaticDatetime": "AutomaticDatetime",
+    "smartBoilerControl": "SmartBoilerControl",
+    "usageType": "UsageType",
+    "rate1Start": "Rate1Start",
+    "rate2Start": "Rate2Start",
+    "Compensation": "Compensation",
+    "weeklyProgramator": "WeeklyProgramator",
+    "powerIDX": "PowerIDX",
+    "volumeIDX": "VolumeIDX",
+}
+
+SAVE_TIME_SETTINGS = ("rate1Start", "rate2Start")
+
+# "ReturnStatus" of a save: -1 is an error, 0 success, 1 means another save is still running.
+SAVE_STATUS_SUCCESS = 0
+SAVE_STATUS_LOCKED = 1
+
+
+class SaveError(Exception):
+    """The boiler's settings could not be saved."""
+
+
+class SaveLockedError(SaveError):
+    """Another save is still being applied to the boiler; try again in a few seconds."""
+
+
+def _save_time(value: Any, what: str) -> str:
+    """Return a time of day as the site sends it: the time, written as UTC, on a fixed date."""
+    time = value if _is_time_of_day(value) else _time_of_day(value)
+    if time is None:
+        raise ValueError(f"{what} is not a time of day: {value!r}")
+    return f"2016-02-01T{time}:00.000Z"
+
+
+def _is_time_of_day(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        datetime.strptime(value, "%H:%M")
+    except ValueError:
+        return False
+    return len(value) == 5
+
+
+def build_save_payload(
+    raw: dict[str, Any], changes: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Return the object to post to /api/smartboiler/save: the status's settings, with changes.
+
+    `changes` maps names from SAVE_SETTINGS to new values; the two times are given as "HH:MM".
+    Everything else is carried over from the status unchanged, because a save replaces all of
+    the boiler's settings and timers. A status that lacks a setting raises ValueError, so an
+    incomplete object is never sent. The object has the members the site sends, including the
+    ones that only matter to the site's own pages.
+    """
+    changes = changes or {}
+    unknown = set(changes) - set(SAVE_SETTINGS)
+    if unknown:
+        raise ValueError(f"Not a setting: {', '.join(sorted(unknown))}")
+
+    def field(key: str) -> Any:
+        if key not in raw:
+            raise ValueError(f"The status has no {key}")
+        return raw[key]
+
+    alarms = field("Alarms")
+    if not isinstance(alarms, list):
+        raise ValueError("The status has no list of timers")
+
+    payload: dict[str, Any] = {
+        "listeners": {},
+        "INVALID_TEMPERATURE": INVALID_TEMPERATURE,
+        "formid": 0,
+        "alarms": [
+            {
+                "listeners": {},
+                "validateTime": False,
+                "daysEnabled": alarm["DaysEnabled"],
+                "step": 1,
+                "id": index,
+                "enabled": alarm["Enabled"],
+                "begin": _save_time(alarm["Begin"], "A timer's begin"),
+                "end": _save_time(alarm["End"], "A timer's end"),
+                "temperature": alarm["Temperature"],
+                "rangeMin": 20,
+                "rangeMax": 75,
+            }
+            for index, alarm in enumerate(alarms)
+        ],
+    }
+
+    for name, key in SAVE_SETTINGS.items():
+        value = changes[name] if name in changes else field(key)
+        payload[name] = _save_time(value, name) if name in SAVE_TIME_SETTINGS else value
+
+    payload["hasAnode"] = field("HasAnode")
+    payload["hasAntilegionela"] = field("HasAntilegionela")
+    payload["deviceId"] = field("DeviceID")
+    payload["state"] = field("State")
+    payload["HardwareVersion"] = field("HardwareVersion")
+    payload["SoftwareVersion"] = field("SoftwareVersion")
+    payload["setTemp"] = field("SetTemp")
+    return payload
+
+
+def check_save_result(body: str) -> None:
+    """Raise SaveError unless the body of a save response reports success."""
+    try:
+        result = json.loads(body)
+        if isinstance(result, str):
+            result = json.loads(result)
+        if not isinstance(result, dict):
+            raise ValueError("not a JSON object")
+        if not result.get("status"):
+            raise SaveError(result.get("statusMessage") or "The save was refused")
+        outcome = result.get("objectJson")
+        if isinstance(outcome, str):
+            outcome = json.loads(outcome)
+        if not isinstance(outcome, dict):
+            raise ValueError("no save result")
+    except ValueError as err:
+        raise SaveError(f"The save response could not be read: {err}") from err
+
+    status = outcome.get("ReturnStatus")
+    if status == SAVE_STATUS_LOCKED:
+        raise SaveLockedError("Another save is still being applied to the boiler")
+    if status != SAVE_STATUS_SUCCESS:
+        raise SaveError(f"The boiler did not accept the save (status {status})")
+
+
+def with_changes(raw: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of a status with saved changes applied, in the status's own form."""
+    updated = dict(raw)
+    for name, value in changes.items():
+        if name in SAVE_TIME_SETTINGS:
+            value = f"2000-01-01T{value}:00Z"
+        updated[SAVE_SETTINGS[name]] = value
+    return updated
