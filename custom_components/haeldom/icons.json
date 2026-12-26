@@ -20,6 +20,15 @@
       },
       "self_learning_remaining": {
         "default": "mdi:school-outline"
+      },
+      "energy_today": {
+        "default": "mdi:lightning-bolt"
+      },
+      "energy_yesterday": {
+        "default": "mdi:lightning-bolt-outline"
+      },
+      "last_event": {
+        "default": "mdi:clipboard-text-clock-outline"
       }
     },
     "water_heater": {

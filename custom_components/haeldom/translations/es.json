@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Tiempo restante para el autoaprendizaje"
+      },
+      "energy_today": {
+        "name": "Energía hoy"
+      },
+      "energy_yesterday": {
+        "name": "Energía ayer"
+      },
+      "last_event": {
+        "name": "Último evento",
+        "state": {
+          "sl_disconnected": "SL desconectado",
+          "sl_short": "SL en cortocircuito",
+          "sh_disconnected": "SH desconectado",
+          "sh_short": "SH en cortocircuito",
+          "frost": "Depósito congelado",
+          "leakage": "Fuga de corriente",
+          "faulty_heating_element": "Resistencia defectuosa",
+          "frost_protection_activated": "Protección antihielo del depósito activada",
+          "anti_legionella_started": "Modo Antilegionela encendido",
+          "power_on": "Encendido de la fuente de alimentación",
+          "power_off": "Apagado de la fuente de alimentación",
+          "diagnostic_start_after_delete": "Inicio del diagnóstico después del borrado",
+          "diagnostic_start_after_reset": "Inicio del diagnóstico después de Reset"
+        }
       }
     },
     "water_heater": {

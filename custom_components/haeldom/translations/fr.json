@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Temps restant pour l'auto-apprentissage"
+      },
+      "energy_today": {
+        "name": "Énergie aujourd'hui"
+      },
+      "energy_yesterday": {
+        "name": "Énergie hier"
+      },
+      "last_event": {
+        "name": "Dernier événement",
+        "state": {
+          "sl_disconnected": "SL interrompu",
+          "sl_short": "SL court-circuit",
+          "sh_disconnected": "SH interrompu",
+          "sh_short": "SH court-circuit",
+          "frost": "Chauffe-eau gelé",
+          "leakage": "Fuite",
+          "faulty_heating_element": "Elém.chauff. endommagé",
+          "frost_protection_activated": "Protection contre le gel de la chaudière activée",
+          "anti_legionella_started": "Anti-légionnelle activé",
+          "power_on": "Alimentation activée",
+          "power_off": "Alimentation désactivée",
+          "diagnostic_start_after_delete": "Début diagnostics après effacement",
+          "diagnostic_start_after_reset": "Début diagnostics après Reset"
+        }
       }
     },
     "water_heater": {

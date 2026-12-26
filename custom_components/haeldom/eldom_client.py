@@ -2,6 +2,7 @@
 
 from http import HTTPStatus
 import logging
+import time
 
 import aiohttp
 from eldom.client import Client as EldomClient
@@ -21,9 +22,15 @@ from .const import (
 )
 from .eldom_boiler import FlatEldomBoiler, NaturelaEldomBoiler, SmartEldomBoiler, FlatIoTEldomBoiler
 from .eldom_convector import EldomConvectorHeater, IoTEldomConvectorHeater
+from .smart_boiler_history import SmartBoilerHistory, parse_energy, parse_events
 from .smart_boiler_status import SmartBoilerStatus, parse_status_body
 
 _LOGGER = logging.getLogger(__name__)
+
+# A boiler uploads its statistics about once an hour, and its events are rare: they are read
+# far less often than the status. A read that failed is tried again sooner.
+HISTORY_INTERVAL = 10 * 60
+HISTORY_RETRY_INTERVAL = 60
 
 
 def _is_device_offline(err: Exception) -> bool:
@@ -55,6 +62,10 @@ class EldomClientWrapper:
 
         self.eldom_client = EldomClient(session)
         self.iot_eldom_client = IoTEldomClient(session, username, password)
+
+        # Per smart boiler: its history as last read, and when to read it next.
+        self._history: dict[int, SmartBoilerHistory] = {}
+        self._history_due: dict[int, float] = {}
 
     async def login(self):
         """Try to login with the clients."""
@@ -162,8 +173,42 @@ class EldomClientWrapper:
         )
 
         return SmartEldomBoiler(
-            device_id, details, self.eldom_client, SmartBoilerStatus(raw)
+            device_id,
+            details,
+            self.eldom_client,
+            SmartBoilerStatus(raw),
+            await self._get_smart_boiler_history(device_id),
         )
+
+    async def _get_smart_boiler_history(self, device_id) -> SmartBoilerHistory | None:
+        """Return a smart boiler's statistics and events, reading them anew now and then.
+
+        They are extras: a read that fails keeps what the last one returned and never fails the
+        boiler's update.
+        """
+        now = time.monotonic()
+        if now < self._history_due.get(device_id, 0):
+            return self._history.get(device_id)
+
+        try:
+            energy = parse_energy(await self._post_device("getstat", device_id))
+            events = parse_events(await self._post_device("getevents", device_id))
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            _LOGGER.debug("Could not read the history of device %s: %s", device_id, err)
+            self._history_due[device_id] = now + HISTORY_RETRY_INTERVAL
+            return self._history.get(device_id)
+
+        self._history[device_id] = SmartBoilerHistory(energy, events)
+        self._history_due[device_id] = now + HISTORY_INTERVAL
+        return self._history[device_id]
+
+    async def _post_device(self, endpoint: str, device_id) -> str:
+        """Return the body of a device endpoint that is read with a POST of the device's ID."""
+        response = await self.eldom_client.session.post(
+            f"{ELDOM_BASE_URL}/api/device/{endpoint}", json={"deviceId": device_id}
+        )
+        response.raise_for_status()
+        return await response.text()
 
     async def _fetch_iot_eldom_data(self):
         if self.api != IOT_ELDOM_API:

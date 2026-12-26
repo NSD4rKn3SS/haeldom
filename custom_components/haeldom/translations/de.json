@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Verbleibende Zeit zum Selbstlernen"
+      },
+      "energy_today": {
+        "name": "Energie heute"
+      },
+      "energy_yesterday": {
+        "name": "Energie gestern"
+      },
+      "last_event": {
+        "name": "Letztes Ereignis",
+        "state": {
+          "sl_disconnected": "SL unterbrochen",
+          "sl_short": "SL Kurzschluss",
+          "sh_disconnected": "SH unterbrochen",
+          "sh_short": "SH Kurzschluss",
+          "frost": "Warmwasserspeicher eingefroren",
+          "leakage": "Leckage",
+          "faulty_heating_element": "Heizelement defekt",
+          "frost_protection_activated": "Frostschutz-Funktion des Warmwasserspeichers aktiviert",
+          "anti_legionella_started": "Antilegionellen-Funktion Ein",
+          "power_on": "Stromversorgung Ein",
+          "power_off": "Stromversorgung Aus",
+          "diagnostic_start_after_delete": "Start der Diagnose nach Löschung",
+          "diagnostic_start_after_reset": "Start der Diagnose nach Reset"
+        }
       }
     },
     "water_heater": {

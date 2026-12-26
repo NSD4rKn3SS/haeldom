@@ -1,5 +1,6 @@
 """Sensor platform for Eldom integration."""
 
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -8,11 +9,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfTemperature, UnitOfTime
+from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DEVICE_TYPE_CONVECTOR_HEATER_IOT_ELDOM,
@@ -27,6 +29,7 @@ from .eldom_boiler import EldomBoiler, FlatEldomBoiler, FlatIoTEldomBoiler
 from .eldom_convector import IoTEldomConvectorHeater
 from .entity import SmartBoilerStatusEntity
 from .models import EldomData
+from .smart_boiler_history import EVENT_OPTIONS, SmartBoilerHistory
 from .smart_boiler_status import (
     TIMER_EVENT_DELAY,
     TIMER_EVENT_OFF,
@@ -103,6 +106,9 @@ async def async_setup_entry(
                 SmartBoilerTimerEventSensor,
                 SmartBoilerTimersSensor,
                 SmartBoilerSelfLearningSensor,
+                SmartBoilerEnergyTodaySensor,
+                SmartBoilerEnergyYesterdaySensor,
+                SmartBoilerLastEventSensor,
             )
         )
 
@@ -1163,3 +1169,96 @@ class SmartBoilerSelfLearningSensor(SmartBoilerStatusEntity, SensorEntity):
     def native_value(self) -> int | None:
         """Return the minutes of self-learning left."""
         return self.status.self_learning_minutes if self.status else None
+
+
+# How many of the newest events the last event sensor lists.
+LISTED_EVENTS = 20
+
+
+class SmartBoilerHistoryEntity(SmartBoilerStatusEntity):
+    """An entity that reads a smart boiler's statistics or events."""
+
+    @property
+    def history(self) -> SmartBoilerHistory | None:
+        """Return the boiler's statistics and events, or None if they could not be read."""
+        return self._eldom_boiler.history
+
+    @property
+    def available(self) -> bool:
+        """Return False while there is no history to read from."""
+        return self.coordinator.last_update_success and self.history is not None
+
+
+class SmartBoilerDayEnergySensor(SmartBoilerHistoryEntity, SensorEntity):
+    """The energy a smart boiler used on one day; the energy of each hour is an attribute.
+
+    The boiler uploads an hour's energy an hour or two after it, so the last hours of a day
+    arrive after midnight. That is why the sensors have no state class: Home Assistant's own
+    statistics would miss those hours. The day and night energy sensors are the ones to count.
+
+    A subclass sets `days_ago`: 0 for the running day, 1 for the day before.
+    """
+
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_suggested_display_precision = 1
+    days_ago: int
+
+    @property
+    def _day(self):
+        return dt_util.now().date() - timedelta(days=self.days_ago)
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the kWh used on the day, as far as the boiler has reported it."""
+        return self.history.energy(self._day) if self.history else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the day and the kWh used in each of its hours."""
+        if not self.history:
+            return None
+        return {
+            "date": self._day.isoformat(),
+            "hourly": self.history.hourly_energy(self._day),
+        }
+
+
+class SmartBoilerEnergyTodaySensor(SmartBoilerDayEnergySensor):
+    """The energy a smart boiler has used today."""
+
+    key = "energy_today"
+    days_ago = 0
+
+
+class SmartBoilerEnergyYesterdaySensor(SmartBoilerDayEnergySensor):
+    """The energy a smart boiler used yesterday."""
+
+    key = "energy_yesterday"
+    days_ago = 1
+
+
+class SmartBoilerLastEventSensor(SmartBoilerHistoryEntity, SensorEntity):
+    """The newest line of a smart boiler's event log; the log is an attribute."""
+
+    key = "last_event"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = EVENT_OPTIONS
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the newest event."""
+        event = self.history.last_event if self.history else None
+        return event.key if event else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return when the newest event happened, in the boiler's own time, and the log."""
+        if not self.history:
+            return None
+        event = self.history.last_event
+        return {
+            "time": event.time.isoformat() if event else None,
+            "events": [event.as_dict() for event in self.history.events[:LISTED_EVENTS]],
+        }

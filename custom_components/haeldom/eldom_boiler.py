@@ -21,6 +21,7 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.const import STATE_OFF
 
+from .smart_boiler_history import SmartBoilerHistory
 from .smart_boiler_status import (
     SmartBoilerStatus,
     build_save_payload,
@@ -358,12 +359,19 @@ class SmartEldomBoiler(EldomBoiler):
         smart_boiler_details: SmartBoilerDetails,
         eldom_client: EldomClient,
         status: SmartBoilerStatus | None = None,
+        history: SmartBoilerHistory | None = None,
     ) -> None:
         """Initialize the smart boiler."""
         self._id = id
         self._smart_boiler_details = smart_boiler_details
         self._eldom_client = eldom_client
         self._status = status
+        self._history = history
+
+    @property
+    def history(self) -> SmartBoilerHistory | None:
+        """Retrieve the boiler's statistics and events, or None if they could not be read."""
+        return self._history
 
     @property
     def status(self) -> SmartBoilerStatus | None:

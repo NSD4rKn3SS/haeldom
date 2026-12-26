@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Preostalo vreme za samoučenje"
+      },
+      "energy_today": {
+        "name": "Energija danas"
+      },
+      "energy_yesterday": {
+        "name": "Energija juče"
+      },
+      "last_event": {
+        "name": "Poslednji događaj",
+        "state": {
+          "sl_disconnected": "SL prekinut",
+          "sl_short": "SL na kratko",
+          "sh_disconnected": "SH prekinut",
+          "sh_short": "SH na kratko",
+          "frost": "Bojler zamrznut",
+          "leakage": "Curenje",
+          "faulty_heating_element": "Grejač neispravan",
+          "frost_protection_activated": "Zaštita od zamrzavanja je aktivirana",
+          "anti_legionella_started": "Antilegionela uključena",
+          "power_on": "Napajanje uključeno",
+          "power_off": "Napajanje isključeno",
+          "diagnostic_start_after_delete": "Početak dijagnostike nakon brisanja",
+          "diagnostic_start_after_reset": "Početak dijagnostike nakon resetovanja"
+        }
       }
     },
     "water_heater": {

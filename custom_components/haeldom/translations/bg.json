@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Оставащо време за самообучение"
+      },
+      "energy_today": {
+        "name": "Енергия днес"
+      },
+      "energy_yesterday": {
+        "name": "Енергия вчера"
+      },
+      "last_event": {
+        "name": "Последно събитие",
+        "state": {
+          "sl_disconnected": "Прекъснат SL",
+          "sl_short": "SL на късо",
+          "sh_disconnected": "Прекъснат SH",
+          "sh_short": "SH на късо",
+          "frost": "Замръзнал бойлер",
+          "leakage": "Утечка",
+          "faulty_heating_element": "Повреден нагревател",
+          "frost_protection_activated": "Активирана защита от замръзване на бойлера",
+          "anti_legionella_started": "Включена Антилегионела",
+          "power_on": "Включване на захранването",
+          "power_off": "Изключване на захранването",
+          "diagnostic_start_after_delete": "Начало на диагностиката след изтриване",
+          "diagnostic_start_after_reset": "Начало на диагностиката след Reset"
+        }
       }
     },
     "water_heater": {

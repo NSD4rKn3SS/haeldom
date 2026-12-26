@@ -40,6 +40,10 @@ The short name is written Hældom; its Home Assistant domain, which has to be pl
   ```
 
   A smart boiler has a fixed number of timers (seven); the ones the list does not reach are switched off. A timer's temperature is 20 to 75 °C, and its begin must be before its end.
+- Smart boilers show what the website's Statistic and Diagnostic pages do:
+  - `Energy today` and `Energy yesterday`: the energy used on the day, with the energy of each hour as the `hourly` attribute. The boiler reports an hour's energy an hour or two late, so `Energy today` runs behind; count energy over time with the day and night energy sensors.
+  - `Last event`: the newest line of the boiler's event log (power supply turned on or off, anti-legionella, faults), with its time and the log as attributes
+- Diagnostics can be downloaded from the integration's page; the account and the device IDs are left out of it.
 - Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`).
 - Translated into the languages the Eldom website has, with its own words: Bulgarian, Czech, Dutch, French, German, Hungarian, Russian, Serbian, Slovak, Spanish and Ukrainian.
 

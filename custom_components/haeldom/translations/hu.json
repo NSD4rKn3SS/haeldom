@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Fennmaradó idő az önálló tanulásra"
+      },
+      "energy_today": {
+        "name": "Mai energiafogyasztás"
+      },
+      "energy_yesterday": {
+        "name": "Tegnapi energiafogyasztás"
+      },
+      "last_event": {
+        "name": "Utolsó esemény",
+        "state": {
+          "sl_disconnected": "Megszakított SL",
+          "sl_short": "SL rövidzárlat",
+          "sh_disconnected": "Megszakított SH",
+          "sh_short": "SH rövidzárlat",
+          "frost": "Fagyott bojler",
+          "leakage": "Szivárgás",
+          "faulty_heating_element": "Hibás fűtőelem",
+          "frost_protection_activated": "A bojler fagyvédelme aktiválva",
+          "anti_legionella_started": "Antilegionella bekapcsolva",
+          "power_on": "Tápellátás bekapcsolása",
+          "power_off": "Tápellátás kikapcsolása",
+          "diagnostic_start_after_delete": "Diagnosztika indítása törlés után",
+          "diagnostic_start_after_reset": "Diagnosztika indítása visszaállítás után"
+        }
       }
     },
     "water_heater": {

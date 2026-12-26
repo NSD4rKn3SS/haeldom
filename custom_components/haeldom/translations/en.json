@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Self-learning time left"
+      },
+      "energy_today": {
+        "name": "Energy today"
+      },
+      "energy_yesterday": {
+        "name": "Energy yesterday"
+      },
+      "last_event": {
+        "name": "Last event",
+        "state": {
+          "sl_disconnected": "Lower sensor (SL) disconnected",
+          "sl_short": "Lower sensor (SL) short-circuited",
+          "sh_disconnected": "Upper sensor (SH) disconnected",
+          "sh_short": "Upper sensor (SH) short-circuited",
+          "frost": "Water heater frost",
+          "leakage": "Leakage",
+          "faulty_heating_element": "Faulty heating element",
+          "frost_protection_activated": "Anti-frost protection activated",
+          "anti_legionella_started": "Anti-legionella turned on",
+          "power_on": "Power supply turned on",
+          "power_off": "Power supply turned off",
+          "diagnostic_start_after_delete": "Start of diagnostic after deleting",
+          "diagnostic_start_after_reset": "Start of diagnostic after reset"
+        }
       }
     },
     "water_heater": {

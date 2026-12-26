@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Zbývající čas samoučení"
+      },
+      "energy_today": {
+        "name": "Energie dnes"
+      },
+      "energy_yesterday": {
+        "name": "Energie včera"
+      },
+      "last_event": {
+        "name": "Poslední událost",
+        "state": {
+          "sl_disconnected": "SL odpojeno",
+          "sl_short": "SL zkrat",
+          "sh_disconnected": "SH odpojeno",
+          "sh_short": "SH zkrat",
+          "frost": "Zamrzlý ohřívač vody",
+          "leakage": "Únik vody",
+          "faulty_heating_element": "Vadné topné těleso",
+          "frost_protection_activated": "Ochrana proti zamrznutí aktivována",
+          "anti_legionella_started": "Antilegionella zapnuta",
+          "power_on": "Napájení zapnuto",
+          "power_off": "Napájení vypnuto",
+          "diagnostic_start_after_delete": "Začátek diagnostiky po smazání",
+          "diagnostic_start_after_reset": "Začátek diagnostiky po resetu"
+        }
       }
     },
     "water_heater": {

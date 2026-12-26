@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Resterende tijd voor zelfleren"
+      },
+      "energy_today": {
+        "name": "Energie vandaag"
+      },
+      "energy_yesterday": {
+        "name": "Energie gisteren"
+      },
+      "last_event": {
+        "name": "Laatste gebeurtenis",
+        "state": {
+          "sl_disconnected": "SL loskoppeld",
+          "sl_short": "SL kortgesloten",
+          "sh_disconnected": "SH losgekoppeld",
+          "sh_short": "SH kortgesloten",
+          "frost": "Boiler Bevriezing",
+          "leakage": "Lekkage",
+          "faulty_heating_element": "Defecte verwarmer",
+          "frost_protection_activated": "Anti-vorstbescherming geactiveerd",
+          "anti_legionella_started": "Antilegionela ingeschakeld",
+          "power_on": "Stroomtoevoer ingeschakeld",
+          "power_off": "Stroomtoevoer uitgeschakeld",
+          "diagnostic_start_after_delete": "Start van diagnostiek na verwijderen",
+          "diagnostic_start_after_reset": "Start van diagnostiek na Resetten"
+        }
       }
     },
     "water_heater": {

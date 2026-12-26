@@ -52,6 +52,30 @@
       },
       "self_learning_remaining": {
         "name": "Оставшееся время для самообучения"
+      },
+      "energy_today": {
+        "name": "Энергия сегодня"
+      },
+      "energy_yesterday": {
+        "name": "Энергия вчера"
+      },
+      "last_event": {
+        "name": "Последнее событие",
+        "state": {
+          "sl_disconnected": "Прерванный SL",
+          "sl_short": "Короткое замыкание SL",
+          "sh_disconnected": "Прерванный SH",
+          "sh_short": "Короткое замыкание SH",
+          "frost": "Замерзший водонагреватель",
+          "leakage": "Утечка",
+          "faulty_heating_element": "Поврежденный нагреватель",
+          "frost_protection_activated": "Активированная защита от замерзания водонагревателя",
+          "anti_legionella_started": "Включенная Антилегионелла",
+          "power_on": "Включение питания",
+          "power_off": "Выключение питания",
+          "diagnostic_start_after_delete": "Начало диагностика после удаления",
+          "diagnostic_start_after_reset": "Начало диагностики после Reset"
+        }
       }
     },
     "water_heater": {
