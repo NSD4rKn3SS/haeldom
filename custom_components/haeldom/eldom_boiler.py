@@ -522,8 +522,15 @@ class SmartEldomBoiler(EldomBoiler):
         )
 
 
-    async def save_settings(self, changes: dict) -> None:
-        """Change settings of the boiler; `changes` is as build_save_payload takes it.
+    async def set_timers(self, timers: list[dict]) -> None:
+        """Replace the boiler's timers; `timers` is as timers_to_alarms takes it.
+
+        Raises ValueError for a timer that is not valid, before anything is sent.
+        """
+        await self.save_settings(timers=timers)
+
+    async def save_settings(self, changes: dict | None = None, timers=None) -> None:
+        """Change settings of the boiler; the arguments are as build_save_payload takes them.
 
         A save replaces all of the boiler's settings and timers, so the status is read anew
         first: the save then carries what the boiler has now, not what the last update saw.
@@ -537,13 +544,13 @@ class SmartEldomBoiler(EldomBoiler):
 
         response = await session.post(
             f"{ELDOM_BASE_URL}/api/smartboiler/save",
-            json=build_save_payload(raw, changes),
+            json=build_save_payload(raw, changes, timers),
         )
         response.raise_for_status()
         check_save_result(await response.text())
 
         # The boiler applies a save a moment later: show the new values until it reports them.
-        self._status = SmartBoilerStatus(with_changes(raw, changes))
+        self._status = SmartBoilerStatus(with_changes(raw, changes, timers))
 
 
 class NaturelaEldomBoiler(EldomBoiler):

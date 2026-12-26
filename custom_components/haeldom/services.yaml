@@ -1,0 +1,11 @@
+set_timers:
+  target:
+    entity:
+      integration: haeldom
+      domain: water_heater
+  fields:
+    timers:
+      required: true
+      example: '[{"days": ["mon", "tue", "wed", "thu", "fri"], "begin": "15:45", "end": "20:30", "temperature": 50}]'
+      selector:
+        object:

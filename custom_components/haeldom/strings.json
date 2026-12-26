@@ -118,5 +118,17 @@
         "name": "Low cost tariff end"
       }
     }
+  },
+  "services": {
+    "set_timers": {
+      "name": "Set timers",
+      "description": "Replaces the timers of a smart boiler. A smart boiler has a fixed number of timers; the ones the list does not reach are switched off.",
+      "fields": {
+        "timers": {
+          "name": "Timers",
+          "description": "The timers, in the form the Timers sensor shows them in its timers attribute: days (mon to sun), begin and end (HH:MM), temperature (20 to 75) and, optionally, enabled."
+        }
+      }
+    }
   }
 }

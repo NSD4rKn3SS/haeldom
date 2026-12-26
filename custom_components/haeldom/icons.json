@@ -62,5 +62,10 @@
         "default": "mdi:cash-clock"
       }
     }
+  },
+  "services": {
+    "set_timers": {
+      "service": "mdi:calendar-edit"
+    }
   }
 }

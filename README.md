@@ -20,6 +20,26 @@ The short name is written Hældom; its Home Assistant domain, which has to be pl
   - switches: `Set time automatically`, `Seasonal compensation`
   - selects: `Smart correction` (0, +3, +6), `Smart priority`, `Weekly programmer`, and, disabled until you enable them, `Volume` and `Power of the heating element`
   - times: `Low cost tariff begin` and `Low cost tariff end`
+- Smart boilers' timers can be changed with the `haeldom.set_timers` action. It takes the timers in the form the `Timers` sensor shows them:
+
+  ```yaml
+  action: haeldom.set_timers
+  target:
+    entity_id: water_heater.my_boiler
+  data:
+    timers:
+      - days: [mon, tue, wed, thu, fri]
+        begin: "15:45"
+        end: "20:30"
+        temperature: 50
+      - days: [sat, sun]
+        begin: "10:15"
+        end: "12:30"
+        temperature: 45
+        enabled: false
+  ```
+
+  A smart boiler has a fixed number of timers (seven); the ones the list does not reach are switched off. A timer's temperature is 20 to 75 °C, and its begin must be before its end.
 - Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`).
 - Translated into the languages the Eldom website has, with its own words: Bulgarian, Czech, Dutch, French, German, Hungarian, Russian, Serbian, Slovak, Spanish and Ukrainian.
 

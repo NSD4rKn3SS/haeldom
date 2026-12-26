@@ -3,14 +3,17 @@
 import logging
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.components.water_heater import (
     WaterHeaterEntity,
     WaterHeaterEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -25,8 +28,9 @@ from .const import (
     MANUFACTURER_NAME,
 )
 from .coordinator import EldomCoordinator
-from .eldom_boiler import EldomBoiler, IoTEldomBoiler
+from .eldom_boiler import EldomBoiler, IoTEldomBoiler, SmartEldomBoiler
 from .models import EldomData
+from .smart_boiler_status import DAYS, SaveError
 
 SUPPORT_FLAGS_ELDOM_HEATER = (
     WaterHeaterEntityFeature.TARGET_TEMPERATURE
@@ -46,6 +50,54 @@ TEMP_UNIT = UnitOfTemperature.CELSIUS
 
 _LOGGER = logging.getLogger(__name__)
 
+SERVICE_SET_TIMERS = "set_timers"
+ATTR_TIMERS = "timers"
+
+# One timer, as the "timers" attribute of the Timers sensor shows it.
+TIMER_SCHEMA = vol.Schema(
+    {
+        vol.Optional("enabled", default=True): cv.boolean,
+        vol.Required("days"): vol.All(cv.ensure_list, [vol.In(DAYS)]),
+        vol.Required("begin"): cv.time,
+        vol.Required("end"): cv.time,
+        # Whole degrees within the boiler's range; timers_to_alarms checks that.
+        vol.Required("temperature"): vol.Coerce(float),
+    }
+)
+
+SET_TIMERS_SCHEMA = {
+    vol.Required(ATTR_TIMERS): vol.All(cv.ensure_list, [TIMER_SCHEMA]),
+}
+
+
+async def _async_set_timers(entity: WaterHeaterEntity, call: ServiceCall) -> None:
+    """Replace the timers of the smart boiler behind a water heater entity."""
+    boiler = getattr(entity, "_eldom_boiler", None)
+    if not isinstance(boiler, SmartEldomBoiler):
+        raise ServiceValidationError(
+            f"{entity.entity_id} is not a smart boiler: its timers cannot be set"
+        )
+
+    timers = [
+        {
+            **timer,
+            "begin": timer["begin"].strftime("%H:%M"),
+            "end": timer["end"].strftime("%H:%M"),
+        }
+        for timer in call.data[ATTR_TIMERS]
+    ]
+
+    try:
+        await boiler.set_timers(timers)
+    except ValueError as err:
+        raise ServiceValidationError(str(err)) from err
+    except SaveError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    # Let the entities that show the timers show the new ones now. No refresh is asked for:
+    # the boiler applies a save a moment later, and until then it would report the old timers.
+    entity.coordinator.async_update_listeners()
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -55,6 +107,10 @@ async def async_setup_entry(
     eldom_data: EldomData = hass.data[DOMAIN][entry.entry_id]
 
     await eldom_data.coordinator.async_config_entry_first_refresh()
+
+    entity_platform.async_get_current_platform().async_register_entity_service(
+        SERVICE_SET_TIMERS, SET_TIMERS_SCHEMA, _async_set_timers
+    )
 
     async_add_entities(
         EldomWaterHeaterEntity(flat_boiler, eldom_data.coordinator)

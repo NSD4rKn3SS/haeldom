@@ -348,16 +348,94 @@ def _is_time_of_day(value: Any) -> bool:
     return len(value) == 5
 
 
+# A timer's temperature must be within these, as on the site.
+TIMER_MIN_TEMPERATURE = 20
+TIMER_MAX_TEMPERATURE = 75
+
+
+def timers_to_alarms(timers: Any, current: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return the boiler's timers ("Alarms", in the status's form) replaced by `timers`.
+
+    The boiler has a fixed number of timers: `current` is what it has now. `timers` is a list
+    of at most that many, each a mapping with "days" (names from DAYS), "begin" and "end"
+    ("HH:MM", begin before end), "temperature" (a whole number of degrees) and, optionally,
+    "enabled" (True if left out). The timers the list does not reach are kept, switched off.
+    Anything else raises ValueError that says which timer is wrong.
+    """
+    if not isinstance(timers, (list, tuple)):
+        raise ValueError("The timers must be a list")
+    if len(timers) > len(current):
+        raise ValueError(
+            f"The boiler has {len(current)} timers, {len(timers)} were given"
+        )
+
+    alarms = []
+    for number, timer in enumerate(timers, start=1):
+        if not isinstance(timer, dict):
+            raise ValueError(f"Timer {number} is not a mapping")
+
+        enabled = timer.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError(f"Timer {number}: enabled must be true or false")
+
+        days = timer.get("days")
+        if (
+            not isinstance(days, (list, tuple))
+            or any(day not in DAYS for day in days)
+            or len(set(days)) != len(days)
+        ):
+            raise ValueError(f"Timer {number}: days must be a list of {', '.join(DAYS)}")
+        if enabled and not days:
+            raise ValueError(f"Timer {number} is enabled but has no days")
+
+        begin, end = timer.get("begin"), timer.get("end")
+        if not _is_time_of_day(begin) or not _is_time_of_day(end):
+            raise ValueError(f"Timer {number}: begin and end must be times as HH:MM")
+        if begin >= end:
+            raise ValueError(f"Timer {number}: begin must be before end")
+
+        temperature = timer.get("temperature")
+        if isinstance(temperature, float) and temperature.is_integer():
+            temperature = int(temperature)
+        if (
+            isinstance(temperature, bool)
+            or not isinstance(temperature, int)
+            or not TIMER_MIN_TEMPERATURE <= temperature <= TIMER_MAX_TEMPERATURE
+        ):
+            raise ValueError(
+                f"Timer {number}: temperature must be a whole number from "
+                f"{TIMER_MIN_TEMPERATURE} to {TIMER_MAX_TEMPERATURE}"
+            )
+
+        alarms.append(
+            {
+                "ID": 0,
+                "Enabled": enabled,
+                "Begin": f"2000-01-01T{begin}:00Z",
+                "End": f"2000-01-01T{end}:00Z",
+                "Temperature": temperature,
+                "DaysEnabled": sum(1 << DAYS.index(day) for day in days),
+            }
+        )
+
+    for alarm in current[len(timers) :]:
+        alarms.append({**alarm, "Enabled": False})
+    return alarms
+
+
 def build_save_payload(
-    raw: dict[str, Any], changes: dict[str, Any] | None = None
+    raw: dict[str, Any],
+    changes: dict[str, Any] | None = None,
+    timers: Any = None,
 ) -> dict[str, Any]:
     """Return the object to post to /api/smartboiler/save: the status's settings, with changes.
 
     `changes` maps names from SAVE_SETTINGS to new values; the two times are given as "HH:MM".
-    Everything else is carried over from the status unchanged, because a save replaces all of
-    the boiler's settings and timers. A status that lacks a setting raises ValueError, so an
-    incomplete object is never sent. The object has the members the site sends, including the
-    ones that only matter to the site's own pages.
+    `timers`, if given, replaces the timers (see timers_to_alarms). Everything else is carried
+    over from the status unchanged, because a save replaces all of the boiler's settings and
+    timers. A status that lacks a setting raises ValueError, so an incomplete object is never
+    sent. The object has the members the site sends, including the ones that only matter to
+    the site's own pages.
     """
     changes = changes or {}
     unknown = set(changes) - set(SAVE_SETTINGS)
@@ -372,6 +450,8 @@ def build_save_payload(
     alarms = field("Alarms")
     if not isinstance(alarms, list):
         raise ValueError("The status has no list of timers")
+    if timers is not None:
+        alarms = timers_to_alarms(timers, alarms)
 
     payload: dict[str, Any] = {
         "listeners": {},
@@ -434,9 +514,14 @@ def check_save_result(body: str) -> None:
         raise SaveError(f"The boiler did not accept the save (status {status})")
 
 
-def with_changes(raw: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+def with_changes(
+    raw: dict[str, Any], changes: dict[str, Any] | None = None, timers: Any = None
+) -> dict[str, Any]:
     """Return a copy of a status with saved changes applied, in the status's own form."""
     updated = dict(raw)
+    changes = changes or {}
+    if timers is not None:
+        updated["Alarms"] = timers_to_alarms(timers, raw["Alarms"])
     for name, value in changes.items():
         if name in SAVE_TIME_SETTINGS:
             value = f"2000-01-01T{value}:00Z"
