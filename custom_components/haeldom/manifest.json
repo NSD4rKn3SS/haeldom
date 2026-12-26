@@ -1,6 +1,9 @@
 {
   "domain": "haeldom",
   "name": "Hældom Extended Eldom Integration",
+  "after_dependencies": [
+    "recorder"
+  ],
   "codeowners": [
     "@NSD4rKn3SS"
   ],
@@ -14,6 +17,6 @@
     "pyeldom==2.2.0"
   ],
   "ssdp": [],
-  "version": "0.5.0",
+  "version": "0.6.0",
   "zeroconf": []
 }

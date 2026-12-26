@@ -153,6 +153,34 @@
           "description": "The timers, in the form the Timers sensor shows them in its timers attribute: days (mon to sun), begin and end (HH:MM), temperature (20 to 75) and, optionally, enabled."
         }
       }
+    },
+    "export_settings": {
+      "name": "Export settings",
+      "description": "Returns a smart boiler's settings and timers. With a name, they are also kept as haeldom/NAME.json in Home Assistant's configuration folder.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Keep the export under this name (lowercase letters, digits and underscores). An export of the same name is replaced."
+        }
+      }
+    },
+    "import_settings": {
+      "name": "Import settings",
+      "description": "Saves exported settings and timers to a smart boiler: either from a named export, or given here. The settings that are not in the export stay as they are; given timers replace all of the boiler's timers.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "The name an export was kept under."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Settings as an export lists them."
+        },
+        "timers": {
+          "name": "Timers",
+          "description": "Timers as an export or the Timers sensor lists them."
+        }
+      }
     }
   }
 }

@@ -532,3 +532,73 @@ def with_changes(
             value = f"2000-01-01T{value}:00Z"
         updated[SAVE_SETTINGS[name]] = value
     return updated
+
+
+# An export of a boiler's settings and timers: what export_settings returns and read_export
+# takes. The settings are named as in the save object, the times are "HH:MM", and the timers
+# are as the Timers sensor shows them.
+EXPORT_VERSION = 1
+_FLAG_SETTINGS = ("automaticDatetime", "Compensation", "weeklyProgramator")
+_INDEX_SETTINGS = {
+    "smartBoilerControl": len(SMART_CONTROL_OPTIONS),
+    "usageType": len(USAGE_TYPE_OPTIONS),
+    "powerIDX": len(POWER_OPTIONS),
+    "volumeIDX": len(VOLUME_OPTIONS),
+}
+
+
+def export_settings(raw: dict[str, Any]) -> dict[str, Any]:
+    """Return a status's settings and timers as plain data that read_export takes back."""
+    settings = {}
+    for name, key in SAVE_SETTINGS.items():
+        if key not in raw:
+            raise ValueError(f"The status has no {key}")
+        value = raw[key]
+        if name in SAVE_TIME_SETTINGS:
+            value = _time_of_day(value)
+            if value is None:
+                raise ValueError(f"{key} is not a time of day: {raw[key]!r}")
+        settings[name] = value
+    return {
+        "version": EXPORT_VERSION,
+        "settings": settings,
+        "timers": [timer.as_dict() for timer in SmartBoilerStatus(raw).timers],
+    }
+
+
+def read_export(data: Any) -> tuple[dict[str, Any], list | None]:
+    """Return (changes, timers) from an export, for build_save_payload.
+
+    The export may hold only some settings, or only the timers. Raises ValueError that says
+    what is wrong for anything that is not an export: nothing of it is used then. The timers
+    themselves are checked by timers_to_alarms, when the save is built.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("The export must be a mapping")
+    version = data.get("version", EXPORT_VERSION)
+    if version != EXPORT_VERSION:
+        raise ValueError(f"The export is of version {version!r}, not {EXPORT_VERSION}")
+
+    settings = data.get("settings", {})
+    if not isinstance(settings, dict):
+        raise ValueError("The export's settings must be a mapping")
+    unknown = set(settings) - set(SAVE_SETTINGS)
+    if unknown:
+        raise ValueError(f"Not a setting: {', '.join(sorted(map(str, unknown)))}")
+
+    for name, value in settings.items():
+        if name in _FLAG_SETTINGS:
+            valid = isinstance(value, bool)
+        elif name in SAVE_TIME_SETTINGS:
+            valid = _is_time_of_day(value)
+        else:
+            valid = type(value) is int and 0 <= value < _INDEX_SETTINGS[name]
+        if not valid:
+            raise ValueError(f"{name} cannot be {value!r}")
+
+    timers = data.get("timers")
+    if timers is not None and not isinstance(timers, list):
+        raise ValueError("The export's timers must be a list")
+    if not settings and timers is None:
+        raise ValueError("The export has neither settings nor timers")
+    return dict(settings), timers

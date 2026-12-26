@@ -22,15 +22,23 @@ from .const import (
 )
 from .eldom_boiler import FlatEldomBoiler, NaturelaEldomBoiler, SmartEldomBoiler, FlatIoTEldomBoiler
 from .eldom_convector import EldomConvectorHeater, IoTEldomConvectorHeater
-from .smart_boiler_history import SmartBoilerHistory, parse_energy, parse_events
+from .smart_boiler_history import (
+    SmartBoilerHistory,
+    parse_energy,
+    parse_events,
+    parse_temperature,
+)
 from .smart_boiler_status import SmartBoilerStatus, parse_status_body
 
 _LOGGER = logging.getLogger(__name__)
 
-# A boiler uploads its statistics about once an hour, and its events are rare: they are read
-# far less often than the status. A read that failed is tried again sooner.
-HISTORY_INTERVAL = 10 * 60
+# A boiler uploads its statistics and events only when asked to. It is asked this often, and
+# what it uploaded is read a little later: the upload takes some twenty seconds. A read that
+# failed is tried again sooner.
+HISTORY_INTERVAL = 15 * 60
+HISTORY_UPLOAD_TIME = 25
 HISTORY_RETRY_INTERVAL = 60
+HISTORY_UPLOAD_ENDPOINTS = ("updatestat", "updateEvents")
 
 
 def _is_device_offline(err: Exception) -> bool:
@@ -63,9 +71,11 @@ class EldomClientWrapper:
         self.eldom_client = EldomClient(session)
         self.iot_eldom_client = IoTEldomClient(session, username, password)
 
-        # Per smart boiler: its history as last read, and when to read it next.
+        # Per smart boiler: its history as last read, when to ask it for the next upload, and
+        # when to read what it has uploaded.
         self._history: dict[int, SmartBoilerHistory] = {}
-        self._history_due: dict[int, float] = {}
+        self._history_upload_due: dict[int, float] = {}
+        self._history_read_due: dict[int, float] = {}
 
     async def login(self):
         """Try to login with the clients."""
@@ -181,26 +191,41 @@ class EldomClientWrapper:
         )
 
     async def _get_smart_boiler_history(self, device_id) -> SmartBoilerHistory | None:
-        """Return a smart boiler's statistics and events, reading them anew now and then.
+        """Return a smart boiler's statistics and events, bringing them up to date now and then.
 
-        They are extras: a read that fails keeps what the last one returned and never fails the
-        boiler's update.
+        Every HISTORY_INTERVAL the boiler is asked to upload them, and a later update reads the
+        upload. The first call also reads what is there already. They are extras: a request
+        that fails keeps what the last read returned and never fails the boiler's update.
         """
         now = time.monotonic()
-        if now < self._history_due.get(device_id, 0):
-            return self._history.get(device_id)
+        first = device_id not in self._history_upload_due
 
-        try:
-            energy = parse_energy(await self._post_device("getstat", device_id))
-            events = parse_events(await self._post_device("getevents", device_id))
-        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-            _LOGGER.debug("Could not read the history of device %s: %s", device_id, err)
-            self._history_due[device_id] = now + HISTORY_RETRY_INTERVAL
-            return self._history.get(device_id)
+        if now >= self._history_upload_due.get(device_id, 0):
+            self._history_upload_due[device_id] = now + HISTORY_INTERVAL
+            self._history_read_due[device_id] = now + HISTORY_UPLOAD_TIME
+            try:
+                for endpoint in HISTORY_UPLOAD_ENDPOINTS:
+                    await self._post_device(endpoint, device_id)
+            except (aiohttp.ClientError, TimeoutError) as err:
+                _LOGGER.debug("Could not ask device %s for its history: %s", device_id, err)
 
-        self._history[device_id] = SmartBoilerHistory(energy, events)
-        self._history_due[device_id] = now + HISTORY_INTERVAL
-        return self._history[device_id]
+        read_due = self._history_read_due.get(device_id)
+        if first or (read_due is not None and now >= read_due):
+            try:
+                statistics = await self._post_device("getstat", device_id)
+                self._history[device_id] = SmartBoilerHistory(
+                    parse_energy(statistics),
+                    parse_events(await self._post_device("getevents", device_id)),
+                    parse_temperature(statistics),
+                )
+            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+                _LOGGER.debug("Could not read the history of device %s: %s", device_id, err)
+                self._history_read_due[device_id] = now + HISTORY_RETRY_INTERVAL
+            else:
+                if not first:
+                    del self._history_read_due[device_id]
+
+        return self._history.get(device_id)
 
     async def _post_device(self, endpoint: str, device_id) -> str:
         """Return the body of a device endpoint that is read with a POST of the device's ID."""

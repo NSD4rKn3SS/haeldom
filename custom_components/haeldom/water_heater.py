@@ -1,6 +1,8 @@
 """Platform for Eldom water heater integration."""
 
+import json
 import logging
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -11,7 +13,13 @@ from homeassistant.components.water_heater import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -30,7 +38,7 @@ from .const import (
 from .coordinator import EldomCoordinator
 from .eldom_boiler import EldomBoiler, IoTEldomBoiler, SmartEldomBoiler
 from .models import EldomData
-from .smart_boiler_status import DAYS, SaveError
+from .smart_boiler_status import DAYS, SaveError, export_settings, read_export
 
 SUPPORT_FLAGS_ELDOM_HEATER = (
     WaterHeaterEntityFeature.TARGET_TEMPERATURE
@@ -70,13 +78,101 @@ SET_TIMERS_SCHEMA = {
 }
 
 
-async def _async_set_timers(entity: WaterHeaterEntity, call: ServiceCall) -> None:
-    """Replace the timers of the smart boiler behind a water heater entity."""
+SERVICE_EXPORT_SETTINGS = "export_settings"
+SERVICE_IMPORT_SETTINGS = "import_settings"
+ATTR_NAME = "name"
+ATTR_SETTINGS = "settings"
+
+# The folder, in Home Assistant's configuration folder, that named exports are kept in.
+EXPORT_FOLDER = DOMAIN
+
+EXPORT_SETTINGS_SCHEMA = {vol.Optional(ATTR_NAME): cv.slug}
+IMPORT_SETTINGS_SCHEMA = {
+    vol.Optional(ATTR_NAME): cv.slug,
+    vol.Optional(ATTR_SETTINGS): dict,
+    vol.Optional(ATTR_TIMERS): list,
+}
+
+
+def _smart_boiler(entity: WaterHeaterEntity, what: str) -> SmartEldomBoiler:
+    """Return the smart boiler behind a water heater entity, or refuse the action."""
     boiler = getattr(entity, "_eldom_boiler", None)
     if not isinstance(boiler, SmartEldomBoiler):
+        raise ServiceValidationError(f"{entity.entity_id} is not a smart boiler: {what}")
+    return boiler
+
+
+def _export_path(hass: HomeAssistant, name: str) -> Path:
+    return Path(hass.config.path(EXPORT_FOLDER, f"{name}.json"))
+
+
+def _write_export(path: Path, export: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(export, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _read_export_file(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+async def _async_export_settings(
+    entity: WaterHeaterEntity, call: ServiceCall
+) -> ServiceResponse:
+    """Return a smart boiler's settings and timers, and keep them in a file if it is named."""
+    boiler = _smart_boiler(entity, "its settings cannot be exported")
+    if boiler.status is None:
+        raise HomeAssistantError(f"{entity.entity_id} has no status to export")
+
+    try:
+        export = export_settings(boiler.status.raw)
+    except ValueError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    if name := call.data.get(ATTR_NAME):
+        path = _export_path(entity.hass, name)
+        try:
+            await entity.hass.async_add_executor_job(_write_export, path, export)
+        except OSError as err:
+            raise HomeAssistantError(f"Could not write {path}: {err}") from err
+        export = {**export, "file": str(path)}
+
+    return export
+
+
+async def _async_import_settings(entity: WaterHeaterEntity, call: ServiceCall) -> None:
+    """Save exported settings and timers to a smart boiler: from a named file, or given."""
+    boiler = _smart_boiler(entity, "settings cannot be imported to it")
+
+    name = call.data.get(ATTR_NAME)
+    given = {key: call.data[key] for key in (ATTR_SETTINGS, ATTR_TIMERS) if key in call.data}
+    if bool(name) == bool(given):
         raise ServiceValidationError(
-            f"{entity.entity_id} is not a smart boiler: its timers cannot be set"
+            "Give either the name of an export, or settings and timers, not both"
         )
+
+    if name:
+        path = _export_path(entity.hass, name)
+        try:
+            given = await entity.hass.async_add_executor_job(_read_export_file, path)
+        except FileNotFoundError as err:
+            raise ServiceValidationError(f"There is no export named {name} ({path})") from err
+        except (OSError, ValueError) as err:
+            raise HomeAssistantError(f"Could not read {path}: {err}") from err
+
+    try:
+        changes, timers = read_export(given)
+        await boiler.save_settings(changes, timers)
+    except ValueError as err:
+        raise ServiceValidationError(str(err)) from err
+    except SaveError as err:
+        raise HomeAssistantError(str(err)) from err
+
+    entity.coordinator.async_update_listeners()
+
+
+async def _async_set_timers(entity: WaterHeaterEntity, call: ServiceCall) -> None:
+    """Replace the timers of the smart boiler behind a water heater entity."""
+    boiler = _smart_boiler(entity, "its timers cannot be set")
 
     timers = [
         {
@@ -108,8 +204,18 @@ async def async_setup_entry(
 
     await eldom_data.coordinator.async_config_entry_first_refresh()
 
-    entity_platform.async_get_current_platform().async_register_entity_service(
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
         SERVICE_SET_TIMERS, SET_TIMERS_SCHEMA, _async_set_timers
+    )
+    platform.async_register_entity_service(
+        SERVICE_EXPORT_SETTINGS,
+        EXPORT_SETTINGS_SCHEMA,
+        _async_export_settings,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    platform.async_register_entity_service(
+        SERVICE_IMPORT_SETTINGS, IMPORT_SETTINGS_SCHEMA, _async_import_settings
     )
 
     async_add_entities(

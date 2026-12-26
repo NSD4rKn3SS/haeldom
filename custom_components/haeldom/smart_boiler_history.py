@@ -7,8 +7,15 @@ The site reads both from the device endpoints, by the boiler's numeric ID:
 
 A statistics record holds one day as "index:value;index:value": with statisticType 0 the energy
 used in each hour, in tenths of a kWh, and with statisticType 1 the average temperature of each
-half hour. Hours and half hours without a value are left out. The boiler uploads them about an
-hour or two late, so the running day is never complete.
+half hour. Hours and half hours without a value are left out. The running hour is in it with what
+it has used so far.
+
+The boiler uploads both only when it is asked to, as the site does when its pages are opened:
+
+    POST /api/device/updatestat    {"deviceId": 25}
+    POST /api/device/updateEvents  {"deviceId": 25}
+
+The upload arrives some twenty seconds later.
 
 All times are the boiler's wall-clock times: the "Z" the API ends them with is not a time zone.
 
@@ -18,12 +25,14 @@ Nothing here needs Home Assistant, so that the tests can run without it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 
 STATISTIC_ENERGY = 0
+STATISTIC_TEMPERATURE = 1
 ENERGY_UNIT_KWH = 0.1
 HOURS = 24
+HALF_HOURS = 48
 
 # The events of a smart boiler (the site's texts DevH_5_EVID_<id>), by the key that names each
 # in the translation files.
@@ -55,6 +64,22 @@ def _records(body: str) -> list[dict]:
     return [record for record in records if isinstance(record, dict)]
 
 
+def _day(record: dict) -> date:
+    year, month, day = (int(part) for part in record["dateData"].split(":"))
+    return date(year, month, day)
+
+
+def _values(record: dict, slots: int) -> dict[int, float]:
+    """Return a record's values by their index; an index the day does not have is an error."""
+    values = {}
+    for pair in filter(None, record.get("statInformation", "").split(";")):
+        index, value = pair.split(":")
+        if not 0 <= int(index) < slots:
+            raise ValueError(f"No slot {index} in a day")
+        values[int(index)] = float(value)
+    return values
+
+
 def parse_energy(body: str) -> dict[date, list[float]]:
     """Return the energy used in each hour of each day, in kWh, from a getstat response."""
     days: dict[date, list[float]] = {}
@@ -62,14 +87,29 @@ def parse_energy(body: str) -> dict[date, list[float]]:
         if record.get("statisticType") != STATISTIC_ENERGY:
             continue
         try:
-            year, month, day = (int(part) for part in record["dateData"].split(":"))
-            hours = [0.0] * HOURS
-            for pair in filter(None, record.get("statInformation", "").split(";")):
-                hour, value = pair.split(":")
-                hours[int(hour)] = round(float(value) * ENERGY_UNIT_KWH, 1)
-            days[date(year, month, day)] = hours
-        except (KeyError, ValueError, IndexError, AttributeError):
+            values = _values(record, HOURS)
+            days[_day(record)] = [
+                round(values.get(hour, 0.0) * ENERGY_UNIT_KWH, 1) for hour in range(HOURS)
+            ]
+        except (KeyError, ValueError, AttributeError):
             continue  # a record that cannot be read is left out, the others still count
+    return days
+
+
+def parse_temperature(body: str) -> dict[date, list[float | None]]:
+    """Return the average temperature of each half hour of each day from a getstat response.
+
+    A half hour the boiler has no value for is None.
+    """
+    days: dict[date, list[float | None]] = {}
+    for record in _records(body):
+        if record.get("statisticType") != STATISTIC_TEMPERATURE:
+            continue
+        try:
+            values = _values(record, HALF_HOURS)
+            days[_day(record)] = [values.get(slot) for slot in range(HALF_HOURS)]
+        except (KeyError, ValueError, AttributeError):
+            continue
     return days
 
 
@@ -102,13 +142,68 @@ def parse_events(body: str) -> list[Event]:
     return sorted(events, key=lambda event: event.time, reverse=True)
 
 
-class SmartBoilerHistory:
-    """What a smart boiler has recorded: its energy use by hour and its events."""
+@dataclass(frozen=True)
+class HourTemperature:
+    """The temperature of one hour: the mean, lowest and highest of its half-hour averages."""
 
-    def __init__(self, energy: dict[date, list[float]], events: list[Event]) -> None:
+    mean: float
+    low: float
+    high: float
+
+
+def _hours(first: datetime, last: datetime):
+    hour = first.replace(minute=0, second=0, microsecond=0)
+    while hour <= last:
+        yield hour
+        hour += timedelta(hours=1)
+
+
+class SmartBoilerHistory:
+    """What a smart boiler has recorded: its energy use, its temperature and its events."""
+
+    def __init__(
+        self,
+        energy: dict[date, list[float]],
+        events: list[Event],
+        temperature: dict[date, list[float | None]] | None = None,
+    ) -> None:
         """Keep the parsed statistics and events."""
         self._energy = energy
+        self._temperature = temperature or {}
         self.events = events
+
+    @property
+    def first_day(self) -> date | None:
+        """Return the oldest day there is a record of, or None without records."""
+        days = [*self._energy, *self._temperature]
+        return min(days) if days else None
+
+    def energy_by_hour(self, first: datetime, last: datetime) -> list[tuple[datetime, float]]:
+        """Return (hour, kWh) for each hour from `first` to `last`, in the boiler's own time.
+
+        The hours of a day without a record are left out.
+        """
+        return [
+            (hour, self._energy[hour.date()][hour.hour])
+            for hour in _hours(first, last)
+            if hour.date() in self._energy
+        ]
+
+    def temperature_by_hour(
+        self, first: datetime, last: datetime
+    ) -> list[tuple[datetime, HourTemperature]]:
+        """Return (hour, temperature) for each hour from `first` to `last` that has a value."""
+        rows = []
+        for hour in _hours(first, last):
+            day = self._temperature.get(hour.date())
+            if day is None:
+                continue
+            halves = [value for value in day[hour.hour * 2 : hour.hour * 2 + 2] if value is not None]
+            if halves:
+                rows.append(
+                    (hour, HourTemperature(sum(halves) / len(halves), min(halves), max(halves)))
+                )
+        return rows
 
     def hourly_energy(self, day: date) -> list[float] | None:
         """Return the kWh used in each hour of a day, or None if the day has no record."""

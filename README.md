@@ -41,8 +41,26 @@ The short name is written Hældom; its Home Assistant domain, which has to be pl
 
   A smart boiler has a fixed number of timers (seven); the ones the list does not reach are switched off. A timer's temperature is 20 to 75 °C, and its begin must be before its end.
 - Smart boilers show what the website's Statistic and Diagnostic pages do:
-  - `Energy today` and `Energy yesterday`: the energy used on the day, with the energy of each hour as the `hourly` attribute. The boiler reports an hour's energy an hour or two late, so `Energy today` runs behind; count energy over time with the day and night energy sensors.
+  - `Energy today` and `Energy yesterday`: the energy used on the day, with the energy of each hour as the `hourly` attribute. The boiler is asked for its newest figures every 15 minutes, as the website does when its Statistic page is opened.
   - `Last event`: the newest line of the boiler's event log (power supply turned on or off, anti-legionella, faults), with its time and the log as attributes
+- Smart boilers' history is kept in Home Assistant's long-term statistics, where it stays after Eldom's 60 days: `haeldom:energy_<device id>` (kWh by hour, with a running total, usable in the Energy dashboard) and `haeldom:temperature_<device id>` (mean, lowest and highest temperature by hour). The first import takes all 60 days; show them with a statistics graph card.
+- Smart boilers' settings and timers can be exported and imported, like the website's Export and Import:
+
+  ```yaml
+  action: haeldom.export_settings   # returns the settings and timers
+  target:
+    entity_id: water_heater.smart_boiler_1234
+  data:
+    name: before_holiday            # optional: also keeps them as haeldom/before_holiday.json
+  ---
+  action: haeldom.import_settings
+  target:
+    entity_id: water_heater.smart_boiler_1234
+  data:
+    name: before_holiday            # or give `settings` and `timers` as an export lists them
+  ```
+
+  The settings an import does not list stay as they are; given timers replace all of the boiler's timers.
 - Diagnostics can be downloaded from the integration's page; the account and the device IDs are left out of it.
 - Boiler operation modes are named as on the Eldom website (`Heating`, `Smart`, `Selflearning`, `Timers`).
 - Translated into the languages the Eldom website has, with its own words: Bulgarian, Czech, Dutch, French, German, Hungarian, Russian, Serbian, Slovak, Spanish and Ukrainian.

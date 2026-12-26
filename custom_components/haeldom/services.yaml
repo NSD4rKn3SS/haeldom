@@ -9,3 +9,37 @@ set_timers:
       example: '[{"days": ["mon", "tue", "wed", "thu", "fri"], "begin": "15:45", "end": "20:30", "temperature": 50}]'
       selector:
         object:
+
+export_settings:
+  target:
+    entity:
+      integration: haeldom
+      domain: water_heater
+  fields:
+    name:
+      required: false
+      example: before_holiday
+      selector:
+        text:
+
+import_settings:
+  target:
+    entity:
+      integration: haeldom
+      domain: water_heater
+  fields:
+    name:
+      required: false
+      example: before_holiday
+      selector:
+        text:
+    settings:
+      required: false
+      example: '{"Compensation": true, "rate2Start": "22:00", "rate1Start": "06:00"}'
+      selector:
+        object:
+    timers:
+      required: false
+      example: '[{"days": ["sat", "sun"], "begin": "10:15", "end": "12:30", "temperature": 45}]'
+      selector:
+        object:

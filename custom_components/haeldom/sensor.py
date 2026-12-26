@@ -1192,9 +1192,9 @@ class SmartBoilerHistoryEntity(SmartBoilerStatusEntity):
 class SmartBoilerDayEnergySensor(SmartBoilerHistoryEntity, SensorEntity):
     """The energy a smart boiler used on one day; the energy of each hour is an attribute.
 
-    The boiler uploads an hour's energy an hour or two after it, so the last hours of a day
-    arrive after midnight. That is why the sensors have no state class: Home Assistant's own
-    statistics would miss those hours. The day and night energy sensors are the ones to count.
+    The boiler's figures are read every quarter of an hour, so the end of a day arrives after
+    midnight. That is why the sensors have no state class: statistics made from them would miss
+    it. The history is written to the long-term statistics instead (see history_statistics).
 
     A subclass sets `days_ago`: 0 for the running day, 1 for the day before.
     """
