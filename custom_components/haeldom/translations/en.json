@@ -1,0 +1,38 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Device is already configured"
+        },
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "invalid_auth": "Invalid authentication",
+            "unknown": "Unexpected error"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Host",
+                    "password": "Password",
+                    "username": "Username",
+                    "api": "Eldom API"
+                }
+            }
+        }
+    },
+    "entity": {
+        "water_heater": {
+            "boiler": {
+                "state": {
+                    "timers": "Timers"
+                },
+                "state_attributes": {
+                    "operation_mode": {
+                        "state": {
+                            "timers": "Timers"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

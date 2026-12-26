@@ -1,0 +1,179 @@
+# HAEldom
+
+A Home Assistant integration for [Eldom](https://eldominvest.com/en/index.html) water heaters and convector heaters, controlled through Eldom's cloud APIs with [pyeldom](https://github.com/qbaware/pyeldom).
+
+HAEldom is based on [qbaware/homeassistant-eldom](https://github.com/qbaware/homeassistant-eldom) by Qbaware, used under the MIT License (see [LICENSE](./LICENSE)). It is an independent project: it is not affiliated with or endorsed by Eldom or by the original authors.
+
+Its domain is `haeldom`, so it can be installed next to the original `eldom` integration. Do not enable both for the same Eldom account at the same time, or every device appears twice.
+
+## What is different from the original
+
+- `Timers` operation mode for flat and smart boilers: a boiler that follows its own timers shows `Timers` instead of `Unknown`, and the mode can be selected.
+
+## Supported devices
+
+Currently, there's primarely support for devices that are managed by the `My Eldom` app (or the `myeldom.com` website).
+
+Devices that are managed via the `Eldom` app (or the `iot.myeldom.com` website) are in experimental support. Some of the devices under experimentation are flat boilers and convector heaters.
+
+## Features
+
+This integration allows you to control Eldom devices via Home Assistant.
+
+Note that there's only one way to control your Eldom devices - via their Cloud APIs. There's no support for local network control.
+
+### 1. Flat boilers
+
+- Operational mode selection
+  - `Electric` (corresponds to "Heating")
+  - `Eco` (corresponds to "Smart")
+  - `High Demand` (corresponds to "Study")
+  - `Timers` (corresponds to "Timers": the boiler follows the timers set in the Eldom app)
+  - `Off`
+- Set target temperature
+- Display current temperature (the average of both chambers)
+- Enable `Powerful mode` switch (only works while `Eco` mode is enabled)
+- Display sensors
+  - Heater is currently on/off
+  - Day energy consumption
+  - Night energy consumption
+  - Saved energy
+  - Energy usage reset date
+  - Chamber 1 temperature
+  - Chamber 2 temperature
+- `Reset Energy Usage` button
+
+### 2. Smart boilers
+
+- Operational mode selection
+  - `Electric` (corresponds to "Heating")
+  - `Eco` (corresponds to "Smart")
+  - `High Demand` (corresponds to "Study")
+  - `Timers` (corresponds to "Timers": the boiler follows the timers set in the Eldom app)
+  - `Off`
+- Set target temperature
+- Display current temperature
+- Enable `Powerful mode` switch (only works while `Eco` mode is enabled)
+- Display sensors
+  - Heater is currently on/off
+  - Day energy consumption
+  - Night energy consumption
+  - Saved energy
+  - Energy usage reset date
+- `Reset Energy Usage` button
+
+### 3. Naturela boilers
+
+- Operational mode selection
+  - `Electric` (corresponds to "On")
+  - `Eco` (corresponds to "Holiday")
+  - `Off`
+- Set target temperature
+- Display current temperature
+- Enable `Powerful mode` switch (only works while the boiler is not off)
+- Display sensors
+  - Heater is currently on/off
+  - Day energy consumption
+  - Night energy consumption
+  - Energy usage reset date
+  - Solar collector temperature
+  - Boiler intake temperature
+  - Tank temperature (top, middle, and bottom zones)
+  - Electric heater activation temperature
+- `Reset Energy Usage` button
+
+### 4. Convector heaters
+
+- Operational mode selection
+  - `Heat`
+  - `Off`
+- Set target temperature
+- Display current temperature
+
+### 5. IoT flat boilers
+
+Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see the [experimental support note](#supported-devices) above.
+
+- Operational mode selection
+  - `Electric` (corresponds to "Extra safe")
+  - `Eco` (corresponds to "Eco")
+  - `High Demand` (corresponds to "Smart")
+  - `Performance` (corresponds to "Powerful")
+  - `Off`
+- Display current temperature (no target temperature control yet)
+- Display sensors
+  - Heater is currently on/off
+  - Chamber 1 temperature
+  - Chamber 2 temperature
+
+### 6. IoT convector heaters
+
+Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see the [experimental support note](#supported-devices) above.
+
+- Operational mode selection
+  - `Heat`
+  - `Off`
+- Set target temperature
+- Display current temperature
+- Display sensors
+  - Day energy consumption
+  - Night energy consumption
+
+### Showcase
+
+![Flat boiler detailed view](./docs/flat-boiler-detailed-view-new.png)
+
+![Flat boiler main view](./docs/flat-boiler-main-view-new.png)
+
+## Installation
+
+### HACS
+
+1. Open HACS (the Marketplace), open the menu and select `Custom repositories`.
+2. Enter `https://github.com/NSD4rKn3SS/haeldom`, choose the type `Integration` and add it.
+3. Search for `HAEldom`, download it and restart Home Assistant.
+4. Continue with [Usage](#usage).
+
+### Custom components
+
+1. Download or clone the integration to your local machine.
+2. Navigate to the `custom_components` directory in your Home Assistant installation directory.
+3. Copy the folder `custom_components/haeldom` from the downloaded integration to the Home Assistant `custom_components` directory.
+4. Restart Home Assistant.
+
+## Usage
+
+- After installation, go to `Settings > Devices & services > Add integration` and search for `HAEldom`.
+- Provide an Eldom account `email` and `password` and click `Submit`.
+
+## Custom UI Card
+
+If you find the default card boring, you can try out this custom one.
+
+![image](https://github.com/user-attachments/assets/623fef6c-1c99-4ec2-ae4e-e9db7400e784)
+
+<details>
+  <summary>YAML</summary>
+  
+  ```yaml
+  features:
+    - type: target-temperature
+    - type: water-heater-operation-modes
+      operation_modes:
+        - "off"
+        - eco
+        - electric
+        - high_demand
+        - timers
+  type: tile
+  entity: water_heater.flat_boiler_edab63cb2b9c
+  color: primary
+  name: Flat Boiler
+  hide_state: false
+  show_entity_picture: false
+  vertical: true
+  state_content:
+    - state
+    - last-changed
+  ```
+</details>

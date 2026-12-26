@@ -1,0 +1,19 @@
+{
+  "domain": "haeldom",
+  "name": "HAEldom",
+  "codeowners": [
+    "@NSD4rKn3SS"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/NSD4rKn3SS/haeldom",
+  "homekit": {},
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/NSD4rKn3SS/haeldom/issues",
+  "requirements": [
+    "pyeldom==2.2.0"
+  ],
+  "ssdp": [],
+  "version": "0.1.0",
+  "zeroconf": []
+}
