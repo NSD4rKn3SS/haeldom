@@ -80,6 +80,13 @@ def _time_of_day(value: Any) -> str | None:
         return None
 
 
+def _whole(value: Any) -> Any:
+    """Return a number without its ".0": the API sends whole degrees as 38.0."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
 def _days(mask: Any) -> tuple[str, ...]:
     """Return the day names set in a days bit mask."""
     if not isinstance(mask, int):
@@ -131,7 +138,7 @@ class SmartBoilerStatus:
                 days=_days(alarm.get("DaysEnabled")),
                 begin=_time_of_day(alarm.get("Begin")),
                 end=_time_of_day(alarm.get("End")),
-                temperature=alarm.get("Temperature"),
+                temperature=_whole(alarm.get("Temperature")),
             )
             for alarm in alarms
             if isinstance(alarm, dict)
@@ -394,9 +401,7 @@ def timers_to_alarms(timers: Any, current: list[dict[str, Any]]) -> list[dict[st
         if begin >= end:
             raise ValueError(f"Timer {number}: begin must be before end")
 
-        temperature = timer.get("temperature")
-        if isinstance(temperature, float) and temperature.is_integer():
-            temperature = int(temperature)
+        temperature = _whole(timer.get("temperature"))
         if (
             isinstance(temperature, bool)
             or not isinstance(temperature, int)
@@ -467,7 +472,7 @@ def build_save_payload(
                 "enabled": alarm["Enabled"],
                 "begin": _save_time(alarm["Begin"], "A timer's begin"),
                 "end": _save_time(alarm["End"], "A timer's end"),
-                "temperature": alarm["Temperature"],
+                "temperature": _whole(alarm["Temperature"]),
                 "rangeMin": 20,
                 "rangeMax": 75,
             }
