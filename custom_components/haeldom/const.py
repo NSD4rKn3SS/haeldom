@@ -1,4 +1,4 @@
-"""Constants for the HAEldom integration."""
+"""Constants for the hældom integration."""
 
 DOMAIN = "haeldom"
 

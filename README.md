@@ -1,10 +1,10 @@
-# HAEldom
+# hældom
 
 A Home Assistant integration for [Eldom](https://eldominvest.com/en/index.html) water heaters and convector heaters, controlled through Eldom's cloud APIs with [pyeldom](https://github.com/qbaware/pyeldom).
 
-HAEldom is based on [qbaware/homeassistant-eldom](https://github.com/qbaware/homeassistant-eldom) by Qbaware, used under the MIT License (see [LICENSE](./LICENSE)). It is an independent project: it is not affiliated with or endorsed by Eldom or by the original authors.
+hældom is based on [qbaware/homeassistant-eldom](https://github.com/qbaware/homeassistant-eldom) by Qbaware, used under the MIT License (see [LICENSE](./LICENSE)). It is an independent project: it is not affiliated with or endorsed by Eldom or by the original authors.
 
-Its domain is `haeldom`, so it can be installed next to the original `eldom` integration. Do not enable both for the same Eldom account at the same time, or every device appears twice.
+The name is written hældom; its Home Assistant domain, which has to be plain ASCII, is `haeldom`. Because the domain differs, it can be installed next to the original `eldom` integration. Do not enable both for the same Eldom account at the same time, or every device appears twice.
 
 ## What is different from the original
 
@@ -131,7 +131,7 @@ Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see t
 
 1. Open HACS (the Marketplace), open the menu and select `Custom repositories`.
 2. Enter `https://github.com/NSD4rKn3SS/haeldom`, choose the type `Integration` and add it.
-3. Search for `HAEldom`, download it and restart Home Assistant.
+3. Search for `hældom`, download it and restart Home Assistant.
 4. Continue with [Usage](#usage).
 
 ### Custom components
@@ -143,7 +143,7 @@ Devices managed via the `Eldom` app (or the `iot.myeldom.com` website) — see t
 
 ## Usage
 
-- After installation, go to `Settings > Devices & services > Add integration` and search for `HAEldom`.
+- After installation, go to `Settings > Devices & services > Add integration` and search for `hældom`.
 - Provide an Eldom account `email` and `password` and click `Submit`.
 
 ## Custom UI Card

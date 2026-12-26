@@ -1,6 +1,6 @@
 {
   "domain": "haeldom",
-  "name": "HAEldom",
+  "name": "hældom",
   "codeowners": [
     "@NSD4rKn3SS"
   ],
@@ -14,6 +14,6 @@
     "pyeldom==2.2.0"
   ],
   "ssdp": [],
-  "version": "0.1.0",
+  "version": "0.1.1",
   "zeroconf": []
 }
